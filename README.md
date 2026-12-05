@@ -36,12 +36,16 @@ js/                        one feature per file, loaded in numeric order at the 
   14-scene.js              background canvas: growing tree + PET ring
   15-cv-time-machine.js    CV time-machine slider (Background section)
 papers/                    interactive paper pages (see papers/README.md)
-CV_Satyam/                 LaTeX source of the CV (main.tex); build it and copy the PDF to /cv.pdf
-cv.pdf, satyam-tiwari.vcf  downloadable CV and vCard linked from index.html
-favicon.png, apple-touch-icon.png, og.png, Photo_full.jpg   icons, social preview and profile photo
+assets/img/                images
+  profile.jpg              hero profile photo
+  profile-small.jpg        smaller photo (not used by any page right now)
+  og.png                   social-media preview image (absolute URL in <meta og:image>)
+  favicon.png, apple-touch-icon.png   browser / home-screen icons
+cv-source/                 LaTeX source of the CV (main.tex, photo.jpg, archive/ = old section files)
+cv.pdf, satyam-tiwari.vcf  downloadable CV and vCard. They stay at the root so public links to them keep working.
 ```
 
-`Photo.jpg` is not referenced by any page. It is kept only so old external links keep working.
+Local-only files such as `Linkedin_Profile.pdf` and `New_photo.jpeg` are git-ignored and never published.
 
 ## Common edits
 
@@ -50,8 +54,9 @@ favicon.png, apple-touch-icon.png, og.png, Photo_full.jpg   icons, social previe
 | Add a publication | `index.html`, `<section id="publications">`: copy an existing card. Update the publication count in the hero. |
 | Feature a paper with its own page | Copy the `#dslor-preprint` card (`.pub-feature` styles at the end of `css/style.css`) and follow `papers/README.md`. |
 | Add a talk / map pin | `index.html` `#talks` + the coordinates list at the top of `js/02-worldmap.js` |
+| Add an image | Put it in `assets/img/` and reference it as `assets/img/name` (or `../assets/img/name` from `papers/`). |
 | Change colours | Dark defaults: `:root` in `css/style.css`. Light mode and intensity: `css/theme.css`. Per-section accents: `js/03-section-colors.js`. |
-| Update the CV | Edit `CV_Satyam/main.tex`, compile it, and replace `cv.pdf`. |
+| Update the CV | Edit `cv-source/main.tex`, compile it, and copy the PDF over `/cv.pdf`. |
 | New page-wide feature | Add `js/NN-name.js` (next number) and a `<script>` tag at the end of `index.html`. |
 
 Conventions: each JS file is a self-contained IIFE with no globals, except `window.__applyTheme`, which a page can define to redraw its canvases after a theme change. Every animation respects `prefers-reduced-motion`.
