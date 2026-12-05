@@ -303,7 +303,8 @@ legend{color:var(--muted);font-weight:600}
 #tip{font-size:.88rem}
 @media(max-width:700px){.ptiles div{border-left:0!important;border-top:1px solid var(--line)!important}.ptiles div:nth-child(-n+2){border-top:0!important}.ptiles div:nth-child(even){border-left:1px solid var(--line)!important}}
 .rtab td,.rtab th{white-space:nowrap}
-.tblwrap,.rtab{overflow-x:auto;display:block}
+.tblwrap{overflow-x:auto}
+.rtab{width:100%}
 .rtab td:first-child{white-space:nowrap}
 
 /* calibration plot legend (below the figure) */
@@ -312,18 +313,16 @@ legend{color:var(--muted);font-weight:600}
 .callegend .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .callegend .dot.hol{background:transparent;border:2px solid var(--muted)}
 
-/* ===== balanced columns (desktop): no tall box beside a short one ===== */
-@media(min-width:1101px){
-  /* explorer: ring follows the reader while the taller side panel scrolls */
-  .anat .ringbox.big{position:sticky;top:90px;margin-bottom:0}
-  /* simulator: controls | (viewer on top, results below in two columns) */
-  .lab{grid-template-columns:320px minmax(0,1fr);align-items:stretch}
-  .lab-main{grid-template-columns:minmax(0,1fr);align-content:start}
-  .lab-main .viewer .screen{max-height:640px;margin-inline:auto}
-  .lab-res{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
-  .lab-res #sumChips{grid-column:1/-1}
-  .lab-res .tblwrap{display:flex;flex-direction:column;justify-content:center}
-  /* cite: equal columns, BibTeX scrolls inside instead of towering over the notes */
-  .cite-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
-  .bib pre{max-height:340px;overflow:auto}
-}
+/* ===== single-column layout: one centred reading column, every block full width ===== */
+.paper main .wrap{max-width:880px}
+.idea-grid,.anat,.anat-charts,.lab,.lab-main,.lab-res,.res-grid,.res-cards,.out-grid,.cite-grid{grid-template-columns:minmax(0,1fr)!important;align-items:start}
+.anat .ringbox.big{position:relative;top:auto;max-width:560px;margin:0 auto}
+.lab-ctl{position:static;grid-template-columns:minmax(0,1fr)!important}
+.lab-ctl>fieldset:first-child{grid-row:auto}
+.lab-ctl fieldset+fieldset{border-top:1px solid var(--line);padding-top:16px}
+.dists{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.edbox{max-width:360px;margin:0 auto}
+.viewer .screen{max-width:640px;margin-inline:auto}
+#calSvg{display:block;max-width:560px;margin:0 auto}
+.bib pre{max-height:360px;overflow:auto}
+@media(max-width:560px){.dists{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
