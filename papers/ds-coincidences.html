@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detector-scattered coincidences for attenuation maps · Interactive paper | Satyam Tiwari</title>
+<meta name="description" content="Interactive version of the preprint 'A proof-of-concept simulation study of detector-scattered coincidences for attenuation map estimation in plastic scintillator PET' (arXiv:2612.04326). Run the Monte Carlo simulation and reconstruction in the browser.">
+<meta name="author" content="Satyam Tiwari">
+<meta name="theme-color" content="#f4f6fa">
+<meta property="og:title" content="Detector-scattered coincidences for CT-less PET attenuation maps · Interactive paper">
+<meta property="og:description" content="Photons that scatter between PET detectors cross the patient, so they carry attenuation information. Explore the idea and run the simulation in the browser.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://official-satyam-tiwari.github.io/papers/ds-coincidences.html">
+<meta property="og:image" content="https://official-satyam-tiwari.github.io/og.png">
+<link rel="canonical" href="https://official-satyam-tiwari.github.io/papers/ds-coincidences.html">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<script>(()=>{const R=document.documentElement;let t,k;try{t=localStorage.getItem('theme');k=localStorage.getItem('themeK')}catch(e){}R.dataset.theme=t||'light';R.style.setProperty('--k',(k??0)+'%')})()</script>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="ds/paper.css">
+</head>
+<body class="paper">
+<a class="skip" href="#main">Skip to content</a>
+<div id="progress" aria-hidden="true"></div>
+<nav aria-label="Main"><div class="wrap">
+  <a href="../index.html" class="logo">satyam<span>.</span>tiwari</a>
+  <ul>
+    <li><a href="#idea">The idea</a></li>
+    <li><a href="#anatomy">One event</a></li>
+    <li><a href="#lab">Simulator</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#outlook">Outlook</a></li>
+    <li><a href="#cite">Cite</a></li>
+  </ul>
+  <button id="tbtn" type="button" aria-label="Theme settings" aria-expanded="false" aria-controls="tpanel">&#9680;</button>
+</div></nav>
+<div id="tpanel" role="dialog" aria-label="Theme">
+  <div class="seg"><button type="button" data-m="light">&#9728; Light</button><button type="button" data-m="dark">&#9790; Dark</button></div>
+  <label for="tk"><span>Intensity</span><output id="tkv"></output></label>
+  <input id="tk" type="range" min="0" max="100" step="1">
+  <div class="ends"><span id="tlo"></span><span id="thi"></span></div>
+</div>
+<div id="tip" role="tooltip"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<header class="phero" id="top">
+  <div class="wrap phero-grid">
+    <div class="phero-text">
+      <a class="back mono" href="../index.html#publications">← All publications</a>
+      <p class="eyebrow mono">Preprint · arXiv:2612.04326 · Submitted to IEEE TRPMS</p>
+      <h1 class="ptitle">A proof-of-concept simulation study of detector-scattered coincidences for attenuation map estimation in plastic scintillator PET</h1>
+      <p class="lead">In a plastic PET scanner, about half of the detected coincidences come from photons that scatter in one detector strip and are absorbed in another. On their way between the two strips they cross the patient. This paper uses them to measure an <span class="mark">attenuation map without a CT scan</span>.</p>
+      <p class="authors"><b>Satyam Tiwari</b>, Sushil Sharma, Ermias Yitayew Beyene, Neha Chug, Eryk Czerwiński<span id="authMore" hidden>, Catalina Curceanu, Manish Das, Kavya Valsan Eliyan, Sharareh Jalali, Krzysztof Kacprzak, Tevfik Kaplanoglu, Łukasz Kapłon, Kamila Kasperska, Aleksander Khreptak, Grzegorz Korcyl, Tomasz Kozik, Karol Kubat, Deepak Kumar, Sumit Kumar Kundu, Edward Lisowski, Filip Lisowski, Justyna Mędrala-Sowa, Simbarashe Moyo, Wiktor Mryka, Szymon Niedźwiecki, Piyush Pandey, Anand Pandey, Alessio Porcelli, Bartłomiej Rachwał, Martin Rädler, Magdalena Skurzok, Tomasz Szumlak, Pooja Tanty, Keyvan Tayefi Ardebili, Anoop Kunimmal Venadan, Ewa Łucja Stępień</span><span id="authDots">, …</span>, Paweł Moskal <button type="button" class="linkbtn" id="authBtn" aria-expanded="false" aria-controls="authMore">show all 37</button></p>
+      <p class="affil">Jagiellonian University, Kraków · J-PET Collaboration</p>
+      <div class="btns">
+        <a class="btn primary" href="https://arxiv.org/abs/2612.04326" target="_blank" rel="noopener">Read on arXiv ↗</a>
+        <a class="btn" href="https://arxiv.org/pdf/2612.04326" target="_blank" rel="noopener">PDF</a>
+        <a class="btn" href="#lab">Run the simulation</a>
+        <a class="btn" href="#cite">Cite</a>
+      </div>
+    </div>
+    <figure class="hero-fig">
+      <div class="ringbox"><canvas id="heroCv" aria-label="Animation: annihilation photons from a source scatter in one detector strip and cross the phantom to a second strip, forming detector-scattered lines of response"></canvas>
+        <button type="button" class="playbtn" id="heroPlay" aria-label="Pause animation">❚❚</button></div>
+      <figcaption><span class="key k-a"></span>annihilation photons <span class="key k-t"></span>detector-scattered photon (B → C) <span class="mono" id="heroCount"></span></figcaption>
+    </figure>
+  </div>
+  <div class="wrap">
+    <div class="ptiles">
+      <div><b>≈ 50%</b><span>of prompt coincidences in the Modular J-PET are detector-scattered</span></div>
+      <div><b>&lt; 1%</b><span>difference in mean line integrals between the 2D model and GATE</span></div>
+      <div><b>r² &gt; 0.998</b><span>linearity between reconstructed and true μ</span></div>
+      <div><b>91–96%</b><span>of the true μ recovered after calibration</span></div>
+      <div><b>0 mSv</b><span>added dose: the data are already in every acquisition</span></div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section id="idea"><div class="wrap">
+  <div class="label mono">01</div>
+  <h2>The idea</h2>
+  <div class="idea-grid">
+    <div class="prose">
+      <p>Quantitative PET needs an <b>attenuation map</b>: how strongly each part of the body absorbs 511 keV photons. Today it comes from a CT scan, which adds radiation dose, is measured at 30–140 keV and has to be converted to 511 keV, and is taken in seconds while the PET takes minutes, so breathing misaligns the two.</p>
+      <p>The J-PET scanner is built from <b>plastic scintillators</b>. In plastic, a 511 keV photon interacts mostly by Compton scattering, so it often scatters in one strip (<b>B</b>), flies across the scanner and is absorbed in another (<b>C</b>). These <b>detector-scattered coincidences</b> are normally rejected as noise.</p>
+      <p>The line from B to C is a <b>DS-LOR</b>. The photon travelling along it crosses the patient, so the number of DS-LORs along a line drops by <span class="mono">exp(−∫μ dl)</span>, the same as in a transmission scan. The transmission source is the patient's own tracer.</p>
+    </div>
+    <ol class="steps">
+      <li><span class="n mono">1</span><div><h3>Annihilation</h3><p>A positron annihilates and two 511 keV photons fly apart. The partner photon (A) does not need to be detected.</p></div></li>
+      <li><span class="n mono">2</span><div><h3>Compton scatter in strip B</h3><p>The photon scatters by an angle θ and loses energy, to E′ = 170–255 keV for back-scattering across the scanner.</p></div></li>
+      <li><span class="n mono">3</span><div><h3>Crosses the patient</h3><p>On its way to strip C it is attenuated by the tissue it passes through, at energy E′.</p></div></li>
+      <li><span class="n mono">4</span><div><h3>Reconstruct and calibrate</h3><p>Binning the DS-LORs, taking −ln and running filtered back-projection gives μ at E′. Converting to 511 keV: μ = (μ<sub>measured</sub> − b) / k.</p></div></li>
+    </ol>
+  </div>
+  <div class="compare">
+    <div class="cmp-row cmp-h"><span></span><span>CT-based correction</span><span>DS-LOR based</span></div>
+    <div class="cmp-row"><span>Extra radiation dose</span><span>Yes. CT gives most of the dose in whole-body PET/CT (13.5–32.2 mSv in total)</span><span class="good">None. The events are recorded anyway</span></div>
+    <div class="cmp-row"><span>Energy conversion</span><span>30–140 keV → 511 keV, bilinear; contrast agents and metal are overestimated</span><span class="good">170–255 keV → 511 keV; one factor k for all tissues</span></div>
+    <div class="cmp-row"><span>Alignment with PET</span><span>Acquired separately; misaligned at the diaphragm in about half of patients</span><span class="good">Same acquisition, so co-registered by construction</span></div>
+    <div class="cmp-row"><span>Extra hardware or scan time</span><span>A CT scanner and a CT scan</span><span class="good">None</span></div>
+  </div>
+</div></section>
+
+<section id="anatomy"><div class="wrap">
+  <div class="label mono">02</div>
+  <h2>Anatomy of one DS-LOR</h2>
+  <p class="intro">Drag the annihilation point, rotate the emission direction and change the Compton angle. The panel shows every factor of the acceptance probability (Eq. 1 of the paper) as it changes.</p>
+  <div class="anat">
+    <div class="ringbox big"><canvas id="anatCv" aria-label="Interactive geometry of a detector-scattered line of response. Drag the source point."></canvas><span class="hint mono">drag ◉ the annihilation point</span></div>
+    <div class="anat-side">
+      <div class="panel ctl">
+        <label class="rng"><span>Emission direction φ</span><output id="aPhiV" class="mono"></output><input id="aPhi" type="range" min="0" max="359" step="1" value="60"></label>
+        <label class="rng"><span>Compton scattering angle θ</span><output id="aThV" class="mono"></output><input id="aTh" type="range" min="0" max="180" step="1" value="150"></label>
+        <div class="row2"><div class="seg2" role="group" aria-label="Scattering side"><button type="button" data-side="1">↺ left</button><button type="button" data-side="-1" aria-pressed="true">↻ right</button></div>
+          <button type="button" class="btn sm" id="aRand">Random accepted event</button></div>
+      </div>
+      <div class="panel eq">
+        <div class="eq-top"><div><span class="k">Scattered energy</span><b class="mono" id="aE"></b></div><div><span class="k">μ(E′)/μ(511 keV), water</span><b class="mono" id="aR"></b></div><div><span class="k">Sinogram (s, φ)</span><b class="mono" id="aS"></b></div></div>
+        <p class="eqline mono">P<sub>total</sub> = e<sup>−Σμ<sub>i</sub>L<sub>i</sub></sup> · P<sub>B</sub> · P<sub>esc</sub> · P<sub>C</sub></p>
+        <div id="aBars" class="bars"></div>
+        <p class="note" id="aNote"></p>
+      </div>
+    </div>
+  </div>
+  <div class="anat-charts">
+    <figure class="panel"><figcaption><b>Klein–Nishina angular distribution</b> (in-plane, 511 keV). The incoming photon travels left to right. Only back-scattering (shaded) sends a radially incident photon back across the scanner.</figcaption><svg id="knSvg" viewBox="0 0 320 190" role="img" aria-label="Polar plot of the Klein–Nishina distribution with the current scattering angle"></svg></figure>
+    <figure class="panel"><figcaption><b>Why one scaling factor k is enough.</b> μ(E)/μ(511 keV) for water (NIST XCOM). DS-LOR energies fall where Compton scattering dominates: there, bone and water differ by 0.005 on average, against 0.23 over the CT range.</figcaption><svg id="rSvg" viewBox="0 0 360 200" role="img" aria-label="Ratio of attenuation coefficients against photon energy, with the DS-LOR energy band and the current scattered energy"></svg></figure>
+  </div>
+</div></section>
+
+<section id="lab"><div class="wrap">
+  <div class="label mono">03</div>
+  <h2>Run the simulation</h2>
+  <p class="intro">Build any phantom: add inserts, move them, and set the attenuation and activity of each. Then run the paper's 2D Monte Carlo model and reconstruction in the browser: 312 EJ-230 strips, rejection-sampled DS-LORs, a 200 × 200 sinogram, Hann-filtered back-projection and the NIST-based calibration. Change the phantom or the source and watch the map form. The paper used 10<sup>8</sup> annihilations per configuration; the browser version uses fewer, so expect more noise and results that vary from run to run.</p>
+  <div class="lab">
+    <aside class="panel lab-ctl" aria-label="Simulation settings">
+      <fieldset><legend>Activity distribution</legend><div class="dists" id="dists"></div></fieldset>
+      <fieldset><legend>Phantom <span class="tag" id="edCount"></span></legend>
+        <div class="presets" role="group" aria-label="Phantom presets"><button type="button" data-preset="paper">Paper</button><button type="button" data-preset="thorax">Thorax</button><button type="button" data-preset="metal">Implant</button><button type="button" data-preset="single">Cylinder</button></div>
+        <div class="edbox"><canvas id="edCv" aria-label="Phantom editor: click to add an insert, drag to move it"></canvas></div>
+        <p class="edhint">Click to add an insert (up to 8), drag to move it. Overlapping inserts add their μ.</p>
+        <div id="edSel"></div>
+      </fieldset>
+      <fieldset><legend>Statistics</legend>
+        <label class="rng"><span>Annihilations</span><output id="nV" class="mono"></output><input id="nIn" type="range" min="0" max="5" step="1" value="2"></label>
+      </fieldset>
+      <div class="runrow"><button type="button" class="btn primary" id="runBtn">Run simulation</button><button type="button" class="btn" id="stopBtn" disabled>Stop</button></div>
+      <fieldset class="live"><legend>Reconstruction <span class="tag">updates instantly</span></legend>
+        <label class="rng"><span>Sinogram smoothing σ</span><output id="sgV" class="mono"></output><input id="sgIn" type="range" min="0.5" max="2" step="0.25" value="1"></label>
+        <div class="lbl">Reference flux I<sub>0</sub></div>
+        <div class="seg2" role="group" aria-label="Reference flux" id="refSeg"><button type="button" data-ref="flat" aria-pressed="true">Flat field (paper)</button><button type="button" data-ref="blank">Source-dependent blank scan</button></div>
+        <div class="lbl">Calibration μ = (μ<sub>measured</sub> − b) / k</div>
+        <label class="chk"><input type="checkbox" id="useB" checked> subtract offset b</label>
+        <label class="chk"><input type="checkbox" id="useK" checked> divide by NIST scaling factor k</label>
+      </fieldset>
+    </aside>
+    <div class="lab-main">
+      <div class="panel viewer">
+        <div class="tabs" role="tablist" aria-label="Image to display">
+          <button role="tab" type="button" data-v="map" aria-selected="true">μ map</button>
+          <button role="tab" type="button" data-v="sino" aria-selected="false">Sinogram</button>
+          <button role="tab" type="button" data-v="act" aria-selected="false">Activity</button>
+          <button role="tab" type="button" data-v="truth" aria-selected="false">Ground truth</button>
+        </div>
+        <div class="screen"><canvas id="labCv" aria-label="Reconstructed image"></canvas><div class="scr-msg" id="scrMsg">Press <b>Run simulation</b></div></div>
+        <div class="cbar"><span id="cbLo" class="mono"></span><i id="cbGrad"></i><span id="cbHi" class="mono"></span></div>
+        <p class="readout mono" id="readout">&nbsp;</p>
+        <div class="prog"><i id="progBar"></i></div>
+        <p class="status mono" id="status">Ready</p>
+      </div>
+      <div class="lab-res">
+        <div class="chips2" id="sumChips"></div>
+        <div class="panel tblwrap">
+          <table class="rtab" id="rtab"><thead><tr><th>Insert</th><th>True μ</th><th>Calibrated μ</th><th>Recovery</th><th>CNR<sub>air</sub></th></tr></thead><tbody></tbody></table>
+        </div>
+        <figure class="panel"><figcaption><b>Calibrated vs true μ</b> for this run. Dashed: identity. Hollow points: the same run without the offset b.</figcaption><svg id="calSvg" viewBox="0 0 360 250" role="img" aria-label="Scatter plot of calibrated against true attenuation coefficients for this simulation run"></svg></figure>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="results"><div class="wrap">
+  <div class="label mono">04</div>
+  <h2>What the paper found</h2>
+  <p class="intro">Results at 10<sup>8</sup> annihilations per configuration. The centered Gaussian was used to check the empirical calibration fits; the other three distributions are independent tests.</p>
+  <div class="res-grid">
+    <figure class="panel res-rec">
+      <figcaption><b>Recovery of each insert</b> (Table II). Choose a distribution; the gray points show the other three.</figcaption>
+      <div class="chips" id="recChips" role="group" aria-label="Activity distribution"></div>
+      <svg id="recSvg" viewBox="0 0 420 240" role="img" aria-label="Dot plot of recovery per insert for the selected activity distribution"></svg>
+      <dl class="facts2" id="recFacts"></dl>
+    </figure>
+    <figure class="panel res-stat">
+      <figcaption><b>How many annihilations are needed?</b> Mean recovery against the number of simulated annihilations (Table S2). At low counts, −ln of nearly empty sinogram bins biases the result low. From 5 × 10<sup>6</sup> annihilations on, all four distributions recover at least 92.7%.</figcaption>
+      <svg id="statSvg" viewBox="0 0 440 260" role="img" aria-label="Line chart of mean recovery against number of annihilations for four activity distributions"></svg>
+      <div class="legend" id="statLegend"></div>
+    </figure>
+  </div>
+  <div class="res-cards">
+    <div class="panel">
+      <h3>The offset b matters</h3>
+      <p>The factor k sets the slope; the offset b removes the non-zero level that the reconstruction assigns to air. Without b, every value moves up by 0.017–0.020 cm⁻¹, about the difference between neighbouring tissues.</p>
+      <div class="seg2 sm" role="group" aria-label="Offset" id="offSeg"><button type="button" data-o="1" aria-pressed="true">with b</button><button type="button" data-o="0">b = 0</button></div>
+      <p class="bignum"><b id="offNum">93.7%</b><span id="offTxt">mean recovery, four distributions</span></p>
+    </div>
+    <div class="panel">
+      <h3>Where b comes from</h3>
+      <p>Replacing the flat-field reference I<sub>0</sub> with a simulated, source-dependent blank scan cut the offset by <b>more than 86%</b>. With the blank scan and no offset at all, recovery was 94.5–96.9%.</p>
+      <svg id="blankSvg" viewBox="0 0 320 150" role="img" aria-label="Offset b with flat-field reference and with blank scan, for four distributions"></svg>
+    </div>
+    <div class="panel">
+      <h3>Benchmark against GATE</h3>
+      <p>Water cylinder (r = 15 cm) with a central point source, 1.42 × 10<sup>5</sup> DS-LORs each, compared with a full 3D GATE 10 simulation.</p>
+      <table class="mini"><thead><tr><th></th><th>GATE</th><th>2D model</th></tr></thead><tbody>
+        <tr><td>Mean line integral, |s| &lt; 13.5 cm</td><td class="mono">4.03(5)</td><td class="mono">4.01(6)</td></tr>
+        <tr><td>Mean μ in cylinder [cm⁻¹]</td><td class="mono">0.0997(11)</td><td class="mono">0.0998(9)</td></tr>
+        <tr><td>Edge blur FWHM [cm]</td><td class="mono">2.88(16)</td><td class="mono">2.73(15)</td></tr>
+        <tr><td>NRMSE, r &lt; 30 cm</td><td class="mono">0.375(11)</td><td class="mono">0.357(12)</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</div></section>
+
+<section id="outlook"><div class="wrap">
+  <div class="label mono">05</div>
+  <h2>Why it matters, and what's next</h2>
+  <div class="out-grid">
+    <div class="panel"><h3>Potential impact</h3><ul class="ticks">
+      <li>No extra dose, transmission source, hardware or scan time, which matters for children and for repeated imaging in radiotheranostics.</li>
+      <li>The map comes from the same acquisition as the emission data, so breathing cannot misalign them.</li>
+      <li>The map is measured rather than predicted, so it could check or constrain deep-learning attenuation maps.</li>
+      <li>DS-LORs sample lines that the emission data may miss, which makes them useful in joint activity–attenuation estimation (DS-MLAA).</li>
+    </ul></div>
+    <div class="panel"><h3>Limitations</h3><ul class="ticks warn">
+      <li>Idealized 2D simulation: no object scatter, randoms, energy threshold, positron range or non-collinearity.</li>
+      <li>The flat-field reference I<sub>0</sub> is heuristic. The offset b corrects it on average, but not in strongly asymmetric patients.</li>
+      <li>Resolution is about 3 cm (edge blur 3.0–3.2 cm). Pixel-level tissue separation needs more counts or statistical reconstruction.</li>
+      <li>This is a benchmark against GATE, not a validation on measured data.</li>
+    </ul></div>
+    <div class="panel"><h3>Next steps</h3><ol class="nexts">
+      <li>Analytical, source-dependent blank-scan model</li><li>Per-LOR energy scaling</li><li>Object-scatter rejection without Monte Carlo truth</li><li>Full 3D geometry</li><li>DS-MLAA joint reconstruction</li><li>Comparison across LYSO, BGO and plastic</li><li>Validation on measured J-PET data</li>
+    </ol></div>
+  </div>
+</div></section>
+
+<section id="cite"><div class="wrap">
+  <div class="label mono">06</div>
+  <h2>Cite this work</h2>
+  <div class="cite-grid">
+    <div class="panel bib"><div class="bibtop"><span class="mono">BibTeX</span><button type="button" class="cp" id="bibCopy">Copy</button></div><pre id="bib" class="mono"></pre></div>
+    <div class="cite-side">
+      <p class="refline">S. Tiwari <i>et al.</i>, “A proof-of-concept simulation study of detector-scattered coincidences for attenuation map estimation in plastic scintillator PET,” arXiv:2612.04326, 2026. Submitted to <i>IEEE Transactions on Radiation and Plasma Medical Sciences</i>.</p>
+      <p class="flinks"><a href="https://arxiv.org/abs/2612.04326" target="_blank" rel="noopener">arXiv abstract ↗</a> · <a href="https://arxiv.org/html/2612.04326v1" target="_blank" rel="noopener">HTML version ↗</a> · <a href="https://doi.org/10.48550/arXiv.2612.04326" target="_blank" rel="noopener">DOI ↗</a></p>
+      <p class="small">Related patent applications: “Generating attenuation map from detector-scattered coincidence events in positron emission tomography” (PL P.457524; US 19/859,844), Jagiellonian University.</p>
+      <p class="small">The browser simulator is a simplified re-implementation of the paper's code, for illustration. Its numbers are not the paper's results.</p>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p><a class="ext" href="../index.html">← Back to satyam.tiwari</a> · <a class="ext" href="mailto:satyam.tiwari@doctoral.uj.edu.pl">satyam.tiwari@doctoral.uj.edu.pl</a></p>
+  <p>© 2026 Satyam Tiwari · J-PET Collaboration, Jagiellonian University</p>
+</div></footer>
+
+<script src="ds/physics.js"></script>
+<script src="ds/page.js"></script>
+<script src="../js/13-theme-panel.js"></script>
+</body>
+</html>

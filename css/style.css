@@ -441,3 +441,11 @@ a.ext .fav,.flinks .fav{width:14px;height:14px;margin-right:5px;vertical-align:-
 #background .tm-active{opacity:1;filter:none;background:color-mix(in srgb,var(--accent) 9%,var(--card));box-shadow:inset 3px 0 0 var(--accent);border-radius:10px}
 #background .skills span.tm-active,#background .skills span.tm-faded{border-radius:8px}
 @media(prefers-reduced-motion:reduce){#background .item,#background .skills span{transition:none!important}}
+/* featured preprint with link to the interactive paper page */
+.pub-feature{position:relative;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 7%,var(--surface)),var(--surface) 60%)}
+.pub-feature::before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--accent) 40%,transparent);animation:spin 60s linear infinite;pointer-events:none}
+.pub-blurb{color:var(--muted);font-size:.92rem;margin:10px 0 12px;max-width:80ch}
+.pub-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.pub .pub-cta{display:inline-flex;align-items:center;gap:6px;background:var(--accent)!important;color:#fff!important;font-size:.88rem;font-weight:500;padding:8px 16px;border-radius:99px;transition:transform .2s,box-shadow .2s}
+.pub .pub-cta:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(228,87,46,.25)}
+@media(prefers-reduced-motion:reduce){.pub-feature::before{animation:none}}
