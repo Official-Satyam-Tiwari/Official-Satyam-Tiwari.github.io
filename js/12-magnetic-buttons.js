@@ -1,3 +1,4 @@
+/* Magnetic hover effect on buttons. */
 (()=>{const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* magnetic buttons */
 if(!RM&&matchMedia('(pointer:fine)').matches){const bs=[...document.querySelectorAll('.btn')];

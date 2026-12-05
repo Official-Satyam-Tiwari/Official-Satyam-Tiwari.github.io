@@ -8,6 +8,8 @@ const PAPER = DS.PAPER_MUS, NAMES = DS.INSERTS.map(c => c.name);
 const DKEYS = ['gaussian_center', 'uniform_disk', 'gaussian_offset', 'phantom_sources'];
 const DLAB = ['Centered Gaussian', 'Uniform disc', 'Off-center Gaussian', 'Internal sources'];
 const SVAR = ['--s1', '--s2', '--s3', '--s4'];
+// 8 fixed categorical colours for phantom inserts (index = insert order, never re-cycled by rank)
+const CAT = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', '#8b5cf6', '#d9468f', '#6b8e23', '#b7791f'];
 
 /* ---------- colours (resolved from theme tokens, so canvases follow the theme) ---------- */
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
@@ -561,22 +563,18 @@ const lab = (() => {
     S('line', { x1: X(0), y1: Y(0), x2: X(hiV), y2: Y(hiV), class: 'ident' }, svg);
     const pts = [];
     rows.forEach(r => { const i = r.i;
-      if (L.useB) pts.push({ x: r.mu, y: r.v0, cls: 'mk hol', t: `<b>${NM[i]}</b> without offset b<br>calibrated μ = ${r.v0.toFixed(4)} cm⁻¹ (${(100 * r.v0 / r.mu).toFixed(1)}%)` });
-      pts.push({ x: r.mu, y: r.v, cls: 'mk', t: `<b>${NM[i]}</b><br>true μ = ${r.mu.toFixed(3)} cm⁻¹<br>calibrated μ = ${r.v.toFixed(4)} ± ${r.e.toFixed(4)} cm⁻¹<br>recovery ${r.rec.toFixed(1)}%`, lab: i });
+      if (L.useB) pts.push({ x: r.mu, y: r.v0, cls: 'mk hol', i, t: `<b>${NM[i]}</b> without offset b<br>calibrated μ = ${r.v0.toFixed(4)} cm⁻¹ (${(100 * r.v0 / r.mu).toFixed(1)}%)` });
+      pts.push({ x: r.mu, y: r.v, cls: 'mk', i, t: `<b>${NM[i]}</b><br>true μ = ${r.mu.toFixed(3)} cm⁻¹<br>calibrated μ = ${r.v.toFixed(4)} ± ${r.e.toFixed(4)} cm⁻¹<br>recovery ${r.rec.toFixed(1)}%`, lab: i });
     });
     pts.forEach(p => {
-      const el = S('circle', { cx: X(p.x), cy: Y(p.y), r: 5, class: p.cls }, svg);
+      const el = S('circle', { cx: X(p.x), cy: Y(p.y), r: 5, class: p.cls, style: p.cls === 'mk' ? `fill:${CAT[p.i % CAT.length]}` : `stroke:${CAT[p.i % CAT.length]}` }, svg);
       const hit = S('circle', { cx: X(p.x), cy: Y(p.y), r: 12, class: 'hit' }, svg);
       hit.addEventListener('pointermove', e => showTip(p.t, e.clientX, e.clientY)); hit.addEventListener('pointerleave', hideTip);
     });
-    // insert labels to the right of each point, pushed apart so they never overlap
-    const labs = pts.filter(p => p.lab != null).map(p => ({ x: X(p.x) + 10, y: Y(p.y) + 4, py: Y(p.y), t: NM[p.lab] })).sort((a, b) => a.y - b.y);
-    for (let i = 1; i < labs.length; i++) for (let j = 0; j < i; j++) if (Math.abs(labs[i].x - labs[j].x) < 90 && labs[i].y - labs[j].y < 15) labs[i].y = labs[j].y + 15;
-    labs.forEach(l => { const right = l.x > W - 90; const t = S('text', { x: right ? l.x - 20 : l.x, y: l.y, class: 'lbl-n', 'text-anchor': right ? 'end' : 'start' }, svg); t.textContent = l.t; });
-    const lx = W - m.r - 150, ly = H - m.b - 14, lg = S('g', {}, svg);
-    S('rect', { x: lx - 8, y: ly - 12, width: 158, height: 22, rx: 6, style: 'fill:var(--surface);opacity:.92' }, lg);
-    S('circle', { cx: lx + 4, cy: ly - 1, r: 5, class: 'mk' }, lg); S('text', { x: lx + 13, y: ly + 3, class: 'lbl-t' }, lg).textContent = 'this run';
-    if (L.useB) { S('circle', { cx: lx + 78, cy: ly - 1, r: 5, class: 'mk hol' }, lg); S('text', { x: lx + 87, y: ly + 3, class: 'lbl-t' }, lg).textContent = 'without b'; }
+    // identity lives in the HTML legend below the plot (no in-plot text, so nothing can overlap)
+    const leg = $('#calLeg'); leg.innerHTML = '';
+    rows.forEach(r => { const sp = document.createElement('span'); sp.innerHTML = `<i class="dot" style="background:${CAT[r.i % CAT.length]}"></i>${NM[r.i]}`; leg.appendChild(sp); });
+    if (L.useB && rows.length) { const sp = document.createElement('span'); sp.innerHTML = '<i class="dot hol"></i>without offset b'; leg.appendChild(sp); }
   }
   // start automatically the first time the simulator comes into view
   let started = false;

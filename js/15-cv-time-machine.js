@@ -1,3 +1,4 @@
+/* CV time-machine slider in the Background section. */
 (()=>{
   const root=document.getElementById('time-machine');
   if(!root)return;

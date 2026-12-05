@@ -1,3 +1,4 @@
+/* Draggable profile photo. */
 (()=>{const a=document.querySelector('.avwrap');if(!a)return;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let sx,sy,ox=0,oy=0,x=0,y=0,drag=false,vx=0,vy=0,lt=0,lx=0,ly=0,raf=0;
 const put=()=>{a.style.setProperty('--dx',x+'px');a.style.setProperty('--dy',y+'px')};

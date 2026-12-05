@@ -1,3 +1,4 @@
+/* Wheel/pinch zoom on the profile photo. */
 (()=>{const a=document.querySelector('.avwrap');if(!a)return;let z=1;const set=v=>{z=Math.min(3,Math.max(.6,v));a.style.setProperty('--z',z.toFixed(3));a.classList.toggle('moved',z!==1||a.classList.contains('moved'))};
 a.addEventListener('wheel',e=>{e.preventDefault();a.classList.add('zooming');set(z*Math.exp(-e.deltaY*.0015));clearTimeout(a._zt);a._zt=setTimeout(()=>a.classList.remove('zooming'),150)},{passive:false});
 const pts=new Map();let d0=0,z0=1;

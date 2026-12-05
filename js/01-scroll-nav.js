@@ -1,3 +1,4 @@
+/* Scroll progress bar, active nav link and reveal-on-scroll. */
 (()=>{const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,$$=q=>[...document.querySelectorAll(q)],bar=document.getElementById('progress'),links=$$('nav ul a'),hero=document.querySelector('.hero .wrap');
 function f(){const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;bar.style.width=(h>0?y/h*100:0)+'%';
  if(!RM&&y<innerHeight){const k=y/innerHeight;hero.style.opacity=1-k*1.1;hero.style.transform=`translateY(${y*.25}px) scale(${1-k*.04})`}

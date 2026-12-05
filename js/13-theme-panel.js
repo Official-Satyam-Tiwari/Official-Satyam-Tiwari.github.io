@@ -1,3 +1,4 @@
+/* Theme button + panel (light/dark + intensity). Also used by papers/*.html; calls window.__applyTheme if defined. */
 (()=>{const R=document.documentElement,$=q=>document.querySelector(q),bt=$('#tbtn'),pn=$('#tpanel'),rg=$('#tk'),ov=$('#tkv');
 function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function sync(){const m=R.dataset.theme,k=parseInt(R.style.getPropertyValue('--k'))||0;rg.value=k;ov.textContent=k+'%';

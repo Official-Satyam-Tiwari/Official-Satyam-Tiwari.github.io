@@ -305,3 +305,9 @@ legend{color:var(--muted);font-weight:600}
 .rtab td,.rtab th{white-space:nowrap}
 .tblwrap,.rtab{overflow-x:auto;display:block}
 .rtab td:first-child{white-space:nowrap}
+
+/* calibration plot legend (below the figure) */
+.callegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:.86rem;color:var(--muted)}
+.callegend span{display:inline-flex;align-items:center;gap:6px}
+.callegend .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.callegend .dot.hol{background:transparent;border:2px solid var(--muted)}

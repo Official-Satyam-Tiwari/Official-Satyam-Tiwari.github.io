@@ -1,3 +1,4 @@
+/* Talks world map: edit the pin list P below. */
 (()=>{const el=document.getElementById('worldmap');if(!el)return;
 const P=[
 [50.0647,19.9450,'h','Kraków, Poland','PhD at Jagiellonian University (J-PET)<br>JS2026 · J-PET General Meetings · MCSB 2026 · New Trends 2025'],

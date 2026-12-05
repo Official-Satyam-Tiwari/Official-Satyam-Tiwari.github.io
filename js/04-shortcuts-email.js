@@ -1,3 +1,4 @@
+/* Keyboard shortcuts, obfuscated e-mail links and the toast helper. */
 (()=>{const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,$=q=>document.querySelector(q),mail='satyam.tiwari@doctoral.uj.edu.pl';
 const toast=$('#toast');function say(m){toast.textContent=m;toast.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('show'),2200)}
 function copy(){(navigator.clipboard?navigator.clipboard.writeText(mail):Promise.reject()).then(()=>say('Email copied'),()=>say(mail))}
