@@ -38,7 +38,6 @@ js/                        one feature per file, loaded in numeric order at the 
 papers/                    interactive paper pages (see papers/README.md)
 assets/img/                images
   profile.jpg              hero profile photo
-  profile-small.jpg        smaller photo (not used by any page right now)
   og.png                   social-media preview image (absolute URL in <meta og:image>)
   favicon.png, apple-touch-icon.png   browser / home-screen icons
 cv-source/                 LaTeX source of the CV (main.tex, photo.jpg, archive/ = old section files)
