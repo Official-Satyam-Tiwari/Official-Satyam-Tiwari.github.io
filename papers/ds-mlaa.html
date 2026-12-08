@@ -166,27 +166,10 @@
     <p>The prompts cannot detect any change for which (7) vanishes on every line, i.e.</p>
     \[ \frac{\delta p_i}{p_i} = \delta\ell_i \quad\text{for all } i . \]
     <p><b>Without TOF</b> there are many such changes: raise the activity along a line by some fraction and raise its attenuation integral by the same amount, and the prompts do not move. This is the <button type="button" class="xp" data-x="ambig"><b>crosstalk</b></button> of MLAA. Try the "MLAA crosstalk" preset in the explorer below.</p>
-    <p><b>With TOF</b>, the scanner also measures the arrival-time difference of the two photons, which says roughly <i>where</i> on the line the annihilation happened. Let us derive what this changes, one step at a time.</p>
-    <p><b>6a. The TOF model.</b> Split line \(i\) into TOF positions \(t\). Equation (2) did not care where on the line the pair was born, so the attenuation factor is the same \(e^{-\ell_i}\) for every \(t\). Only the emission part gets a TOF kernel \(w\) (a Gaussian of width \(\sigma\), set by the timing resolution) centred on voxel position \(x_{ij}\) along the line:</p>
-    \[ \bar y_i(t) = e^{-\ell_i}\,p_i(t), \qquad p_i(t) = c\sum_j g_{ij}\,w\big(t - x_{ij}\big)\,\lambda_j . \tag{3$'$} \]
-    <p><b>6b. Linearize, as in (7).</b> Taking logs, \(\ln\bar y_i(t) = -\ell_i + \ln p_i(t)\), so</p>
-    \[ \frac{\delta\bar y_i(t)}{\bar y_i(t)} = \frac{\delta p_i(t)}{p_i(t)} - \delta\ell_i . \]
-    <p>A change is invisible to the prompts only if this is zero for <b>every line \(i\) and every TOF position \(t\)</b>: one condition per TOF bin instead of one per line. Multiply by \(p_i(t)\):</p>
-    \[ \delta p_i(t) = \delta\ell_i\,p_i(t) \quad\text{for all } i,\,t . \]
-    <p><b>6c. Write the activity change in relative form.</b> Put \(\delta\lambda_j = f_j\,\lambda_j\), where \(f_j\) is the fractional change in voxel \(j\). Using (3′) for both sides and moving everything to one side:</p>
-    \[ c\sum_j g_{ij}\,w\big(t - x_{ij}\big)\,\lambda_j\,\big(f_j - \delta\ell_i\big) = 0 \quad\text{for all } t . \tag{6.1} \]
-    <p>Read it as: <i>the TOF-blurred profile of \(\lambda_j (f_j - \delta\ell_i)\) along line \(i\) must vanish everywhere.</i></p>
-    <p><b>6d. Perfect timing (\(\sigma \to 0\)).</b> Then \(w\) picks out a single voxel at each \(t\), and (6.1) reads term by term: \(\lambda_j(f_j - \delta\ell_i) = 0\). So for every voxel \(j\) that has activity and lies on line \(i\):</p>
-    \[ f_j = \delta\ell_i . \tag{6.2} \]
-    <p>Without TOF the sum over \(t\) is done before measuring, so only <i>one</i> equation per line survives, \(\sum_j g_{ij}\lambda_j(f_j-\delta\ell_i)=0\). Each line then has its own free \(\delta\ell_i\) (with a matching \(f\) along it): that is the per-line crosstalk.</p>
-    <p><b>6e. Chain the lines together.</b> Take two lines \(i\) and \(k\) that cross in an active voxel \(j\). By (6.2), \(\delta\ell_i = f_j = \delta\ell_k\). Every line through the activity crosses others inside it, so step by step all of them share one value, call it \(\varepsilon\):</p>
-    \[ \delta\ell_i = \varepsilon \ \text{ for every line through the activity}, \qquad f_j = \varepsilon \ \text{ for every active voxel}. \]
-    <p>In vector form:</p>
+    <p><b>With TOF</b>, (3) holds separately at each TOF position \(x\) along the line, so the condition becomes \(\delta p_i(x)/p_i(x) = \delta\ell_i\) for <i>every</i> \(x\). The right-hand side does not depend on \(x\), so the activity must change by the same factor everywhere. In the continuous limit the only solution is</p>
     \[ \delta\boldsymbol\lambda = \varepsilon\,\boldsymbol\lambda, \qquad \delta\ell_i = \varepsilon \ \text{ on every line}, \]
-    <p>i.e. scale the activity by \(e^{\varepsilon}\) and add \(\varepsilon\) to every line integral. Lines that miss the activity have \(p_i(t)=0\), so the prompts say nothing about them at all.</p>
-    <p><b>6f. This constant is exact, not only first order.</b> Plug it into (3′): \(e^{-(\ell_i+\varepsilon)}\,e^{\varepsilon}p_i(t) = e^{-\ell_i}p_i(t)\). Every prompt count is unchanged, for any \(\varepsilon\), however good the timing. This is the <b>global constant that TOF data cannot determine</b>.</p>
-    <p><b>6g. Real timing (\(\sigma > 0\)).</b> A Gaussian blur can in principle be undone, so (6.1) still forces (6.2) and the same single constant. But the blur damps fine detail along the line by roughly \(e^{-\omega^2\sigma^2/2}\) at spatial frequency \(\omega\). Per-line changes that vary on scales shorter than \(\sigma\) therefore change the data only a little: they are <i>almost</i> blind, and noise hides them. The worse the timing, the more such near-crosstalk survives. As \(\sigma\) shrinks it disappears, but the exact constant of 6f stays. That is the floor in the visual below.</p>
-    <p><b>The DS events</b>, by (6), respond to \(\delta\ell_i\) directly: \(\delta\ln\bar y_i^{\mathrm{DS}} = \delta b - \kappa\,\delta\ell_i\), on lines that do not depend on where the activity is. They can break both ambiguities. For the constant: put \(\delta\ell_i=\varepsilon\) everywhere and the DS counts change by \(\delta b-\kappa\varepsilon\). The fitted blank \(b\) could absorb that, but DS lines that cross only air have \(\ell_i = 0\) known exactly, which fixes \(\delta b = 0\) and leaves \(\kappa\varepsilon = 0\), so \(\varepsilon = 0\).</p>
+    <p>i.e. scale the activity by \(e^{\varepsilon}\) and add \(\varepsilon\) to every line integral. This is the <b>global constant that TOF data cannot determine</b>.</p>
+    <p><b>The DS events</b>, by (6), respond to \(\delta\ell_i\) directly: \(\delta\ln\bar y_i^{\mathrm{DS}} = \delta b - \kappa\,\delta\ell_i\), on lines that do not depend on where the activity is. They can break both ambiguities.</p>
   
     <figure class="mviz" data-viz="6"><figcaption>Illustration. Without TOF each line integral can be wrong by its own amount. Sharper TOF ties the lines together, so the errors shrink toward one shared constant c, but never below it. Add the DS events to pin c.</figcaption></figure>
   </div></details></li>

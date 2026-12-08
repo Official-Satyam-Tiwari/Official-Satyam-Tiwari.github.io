@@ -3,7 +3,7 @@
 'use strict';
 const NS = 'http://www.w3.org/2000/svg';
 const S = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
-const T = (txt, a, p) => { const e = S('text', Object.assign({ 'font-size': 11, fill: 'var(--text)' }, a), p); e.textContent = txt; return e; };
+const T = (txt, a, p) => { a = Object.assign({ 'font-size': 11.5, fill: 'var(--text)' }, a); a['font-size'] = Math.max(10.5, +a['font-size']); const e = S('text', a, p); e.textContent = txt; return e; };
 const clear = el => { while (el.firstChild) el.removeChild(el.firstChild); };
 const RED = '#d62728', GRN = '#2ca02c', ACC = 'var(--accent)', MUT = 'var(--muted)', LIN = 'var(--line)';
 const KAPPA = 1.47;
@@ -152,7 +152,7 @@ const defs = svg => { const d = S('defs', {}, svg), m = S('marker', { id: 'vArr'
     P.curve(() => c, { stroke: RED, 'stroke-dasharray': '5 3' }, 6);
     S('circle', { cx: P.X(tof()), cy: P.Y(sp), r: 4, fill: ACC }, s);
     T('crosstalk', { x: 428, y: 40, 'text-anchor': 'end', fill: ACC, 'font-size': 10 }, s);
-    T('floor = c', { x: 428, y: P.Y(c) - 5, 'text-anchor': 'end', fill: RED, 'font-size': 10 }, s);
+    T('floor = c', { x: 302, y: P.Y(c) + 14, 'text-anchor': 'start', fill: RED, 'font-size': 10 }, s);
     T(ds ? 'With DS events every line integral is pinned, constant included.' : fw === Infinity ? 'No TOF: every line has its own free error (crosstalk).' : 'TOF: line errors shrink toward one shared constant, never below it.', { x: 20, y: 200, fill: 'var(--text)', 'font-size': 10.5, 'font-weight': 600 }, s);
   }
   draw();
@@ -277,7 +277,7 @@ const defs = svg => { const d = S('defs', {}, svg), m = S('marker', { id: 'vArr'
 (() => {
   const F = fig(13, 200); if (!F) return; const s = F.svg; F.ctl.remove(); defs(s);
   box(s, 8, 14, 110, 40, 'prompts y', RED); box(s, 8, 120, 110, 40, 'DS events', GRN, '× γ');
-  box(s, 160, 14, 120, 40, 'MLEM (9)', ACC, '→ λ'); box(s, 160, 120, 120, 40, 'one back-projection', ACC, 'numerator + denominator');
+  box(s, 160, 14, 120, 40, 'MLEM (9)', ACC, '→ λ'); box(s, 160, 120, 120, 40, 'one back-projection', ACC, 'num. + denom.');
   box(s, 318, 120, 114, 40, 'step (11) ×4', ACC, '→ μ'); box(s, 318, 14, 114, 40, 'β, median filter', MUT, 'next iteration');
   arrow(s, 118, 34, 158, 34); arrow(s, 63, 54, 190, 118); arrow(s, 118, 140, 158, 140); arrow(s, 280, 140, 316, 140); arrow(s, 375, 120, 375, 56); arrow(s, 318, 34, 282, 34);
   T('same matrix G for both: no extra projections', { x: 220, y: 188, 'text-anchor': 'middle', fill: MUT, 'font-size': 10 }, s);

@@ -28,7 +28,8 @@
 .xpnext:empty{display:none}
 /* per-step visuals */
 .mviz{margin:16px 0 4px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.mviz svg{width:100%;height:auto;display:block;max-width:640px;margin:0 auto}
+.mviz svg{width:100%;height:auto;display:block;max-width:720px;margin:0 auto;font-family:inherit}
+.mviz svg text{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
 .mviz .mono{font-family:'DM Mono',monospace}
 .vctl{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:end;margin-top:8px}
 .vctl .rng{flex:1 1 200px;margin:0}
