@@ -149,7 +149,7 @@
     \[ \Phi(\boldsymbol\lambda,\boldsymbol\mu) = \underbrace{L\big(\mathbf y;\bar{\mathbf y}(\boldsymbol\lambda,\boldsymbol\mu)\big)}_{\text{prompts}} \;+\; \gamma\,\underbrace{L\big(\mathbf y^{\mathrm{DS}};\bar{\mathbf y}^{\mathrm{DS}}(\boldsymbol\mu)\big)}_{\text{DS events}} . \tag{8} \]
     <p>For \(\gamma = 1\) this is the exact joint log-likelihood. \(\gamma \ge 0\) is a design choice of the estimator, not a property of the data: \(\gamma = 0\) is plain MLAA (or TOF-MLAA), and large \(\gamma\) trusts the DS events more.</p>
   
-    <figure class="mviz" data-viz="4"><figcaption>Left: Φ over a change in activity and in ℓ along one line (darker = higher). The prompts alone form a ridge along the red line: every point on it fits equally. Raise γ and the DS term turns the ridge into one peak (green). Right: Φ along the red line.</figcaption></figure>
+    <figure class="mviz" data-viz="4"><figcaption>Φ along the blind direction (activity × e^ε, every ℓ + ε). The prompt term (red) is flat: it cannot choose ε. γ·L(DS) (green) is curved, so the sum has one peak at the truth. Raise γ and the peak sharpens; at γ = 0 every ε fits equally.</figcaption></figure>
   </div></details></li>
 
   <li><details><summary><span class="mn mono">5</span><span><b>Linearize in the line integrals</b><small>how a small change of the parameters moves the data</small></span></summary><div class="mbody">

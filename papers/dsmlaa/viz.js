@@ -77,38 +77,31 @@ const defs = svg => { const d = S('defs', {}, svg), m = S('marker', { id: 'vArr'
   draw();
 })();
 
-/* 4. composite likelihood: prompts + γ·DS over (activity change u, line-integral change e) */
+/* 4. composite likelihood along the blind direction: prompts flat, γ·DS curved */
 (() => {
-  const F = fig(4, 212); if (!F) return;
+  const F = fig(4, 200); if (!F) return;
   const gam = slider(F.ctl, 'DS weight γ', 0, 3, 0.05, 1, v => v.toFixed(2), draw);
-  const NP = 40, ND = 6, U0 = 0.15, E0 = 0.1; // prompt / DS information, true change
-  const LP = (u, e) => -NP * (u - e - (U0 - E0)) ** 2 / 2;      // prompts see only u − e
-  const LD = e => -ND * KAPPA ** 2 * (e - E0) ** 2 / 2;         // DS see only e
+  const ND = 6, R = 0.6, LD = e => -ND * KAPPA ** 2 * e * e / 2;
   function draw() {
-    const s = F.svg; clear(s); const g = gam(), R = 0.5, n = 36, C = 170 / n, ox = 34, oy = 10;
-    const phi = (u, e) => LP(u, e) + g * LD(e);
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-      const u = -R + 2 * R * (i + 0.5) / n, e = R - 2 * R * (j + 0.5) / n, v = Math.exp(phi(u, e) / 2);
-      S('rect', { x: ox + i * C, y: oy + j * C, width: C + 0.3, height: C + 0.3, fill: `color-mix(in srgb, var(--accent) ${Math.round(v * 90)}%, transparent)` }, s);
-    }
-    S('rect', { x: ox, y: oy, width: 170, height: 170, fill: 'none', stroke: MUT }, s);
-    const X = u => ox + (u + R) / (2 * R) * 170, Y = e => oy + (R - e) / (2 * R) * 170;
-    T('activity change ln(p)', { x: ox + 85, y: oy + 185, 'text-anchor': 'middle', fill: MUT, 'font-size': 10 }, s);
-    T('ℓ change', { x: ox - 4, y: oy + 8, 'text-anchor': 'end', fill: MUT, 'font-size': 10 }, s);
-    // blind direction (prompts alone): u − e = const
-    S('line', { x1: X(-R), y1: Y(-R - (U0 - E0)), x2: X(R), y2: Y(R - (U0 - E0)), stroke: RED, 'stroke-dasharray': '4 3', 'stroke-width': 1.2 }, s);
-    if (g > 0) { S('circle', { cx: X(U0), cy: Y(E0), r: 4.5, fill: GRN, stroke: 'var(--bg)', 'stroke-width': 1.5 }, s); }
-    // right: slice along the blind direction
-    const P = frame(s, [256, 14, 172, 150], [-R, R], [-6, 0.5], 'shift ε along the red line', 'L');
-    const along = t => [U0 + t, E0 + t];
-    P.curve(t => LP(...along(t)), { stroke: RED });
-    P.curve(t => g * LD(along(t)[1]), { stroke: GRN, 'stroke-dasharray': '5 3' });
-    P.curve(t => phi(...along(t)), { 'stroke-width': 2.5 });
-    const sd = g > 0 ? 1 / Math.sqrt(g * ND * KAPPA ** 2) : Infinity;
-    T('prompts: flat', { x: 424, y: 112, 'text-anchor': 'end', fill: RED, 'font-size': 10 }, s);
-    T('γ·DS (dashed)', { x: 424, y: 126, 'text-anchor': 'end', fill: GRN, 'font-size': 10 }, s);
-    T('Φ = sum', { x: 424, y: 140, 'text-anchor': 'end', fill: ACC, 'font-size': 10, 'font-weight': 700 }, s);
-    T(g > 0 ? 'one peak, width ∝ 1/√γ = ' + sd.toFixed(2) : 'γ = 0: flat, no unique answer', { x: 256, y: 202, fill: g > 0 ? ACC : RED, 'font-size': 10.5, 'font-weight': 700 }, s);
+    const s = F.svg; clear(s); const g = gam(), sd = g > 0 ? 1 / Math.sqrt(g * ND * KAPPA ** 2) : Infinity;
+    const P = frame(s, [40, 14, 250, 150], [-R, R], [-7, 1], 'ε: activity × e^ε and every ℓ + ε', 'Φ');
+    // band of equally good answers: Φ within ½ of its maximum
+    const w = Math.min(R, sd);
+    S('rect', { x: P.X(-w), y: 14, width: P.X(w) - P.X(-w), height: 150, fill: 'color-mix(in srgb, var(--accent) 12%, transparent)' }, s);
+    S('line', { x1: P.X(0), x2: P.X(0), y1: 14, y2: 164, stroke: LIN, 'stroke-dasharray': '2 3' }, s);
+    T('truth', { x: P.X(0) + 3, y: 160, fill: MUT, 'font-size': 9 }, s);
+    for (const gg of [0.25, 0.5, 1, 2, 3]) if (Math.abs(gg - g) > 0.05) P.curve(e => gg * LD(e), { stroke: LIN, 'stroke-width': 1 });
+    P.curve(() => 0, { stroke: RED, 'stroke-width': 2 });
+    P.curve(e => g * LD(e), { stroke: GRN, 'stroke-dasharray': '5 3', 'stroke-width': 2 });
+    P.curve(e => g * LD(e), { 'stroke-width': 3, opacity: 0.55 });
+    const tx = 304;
+    T('prompts L: flat', { x: tx, y: 30, fill: RED, 'font-weight': 600 }, s);
+    T('γ·L(DS): curved', { x: tx, y: 48, fill: GRN, 'font-weight': 600 }, s);
+    T('Φ = sum', { x: tx, y: 66, fill: ACC, 'font-weight': 700 }, s);
+    T('shaded = answers the', { x: tx, y: 94, fill: MUT, 'font-size': 10 }, s); T('data cannot tell apart', { x: tx, y: 107, fill: MUT, 'font-size': 10 }, s);
+    T(g > 0 ? 'width ±' + sd.toFixed(2) + ' ∝ 1/√γ' : 'γ = 0: the whole line', { x: tx, y: 132, fill: g > 0 ? ACC : RED, 'font-weight': 700 }, s);
+    T(g === 0 ? 'plain (TOF-)MLAA' : g < 1 ? 'DS trusted less' : g === 1 ? 'exact joint likelihood' : 'DS trusted more', { x: tx, y: 150, fill: MUT, 'font-size': 10 }, s);
+    T('grey: other γ values', { x: tx, y: 182, fill: MUT, 'font-size': 9 }, s);
   }
   draw();
 })();
