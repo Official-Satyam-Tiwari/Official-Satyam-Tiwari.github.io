@@ -77,40 +77,38 @@ const defs = svg => { const d = S('defs', {}, svg), m = S('marker', { id: 'vArr'
   draw();
 })();
 
-/* 3. prompts vs DS */
+/* 4. composite likelihood: prompts + γ·DS over (activity change u, line-integral change e) */
 (() => {
-  const F = fig(3, 190); if (!F) return;
-  const act = slider(F.ctl, 'Activity on the line (relative)', 0.3, 1.5, 0.05, 1, v => v.toFixed(2) + '×', draw);
-  const el = slider(F.ctl, 'Line integral ℓ', 0, 4, 0.05, 1.9, v => v.toFixed(2), draw);
+  const F = fig(4, 212); if (!F) return;
+  const gam = slider(F.ctl, 'DS weight γ', 0, 3, 0.05, 1, v => v.toFixed(2), draw);
+  const NP = 40, ND = 6, U0 = 0.15, E0 = 0.1; // prompt / DS information, true change
+  const LP = (u, e) => -NP * (u - e - (U0 - E0)) ** 2 / 2;      // prompts see only u − e
+  const LD = e => -ND * KAPPA ** 2 * (e - E0) ** 2 / 2;         // DS see only e
   function draw() {
-    const s = F.svg; clear(s); const P = frame(s, [46, 14, 260, 140], [0, 4], [0, 1.5], 'line integral ℓ', 'count');
-    P.curve(l => act() * Math.exp(-l), { stroke: RED });
-    P.curve(l => Math.exp(-KAPPA * l), { stroke: GRN, 'stroke-dasharray': '5 3' });
-    const l = el(), yp = act() * Math.exp(-l), yd = Math.exp(-KAPPA * l);
-    S('circle', { cx: P.X(l), cy: P.Y(yp), r: 4, fill: RED }, s); S('circle', { cx: P.X(l), cy: P.Y(yd), r: 4, fill: GRN }, s);
-    T('prompts  p·e^(−ℓ)', { x: 320, y: 40, fill: RED, 'font-weight': 600 }, s); T(yp.toFixed(3), { x: 320, y: 56, class: 'mono' }, s);
-    T('DS  β·e^(−κℓ)', { x: 320, y: 90, fill: GRN, 'font-weight': 600 }, s); T(yd.toFixed(3), { x: 320, y: 106, class: 'mono' }, s);
-    T('κ = 1.47: DS photons have', { x: 320, y: 136, fill: MUT, 'font-size': 10 }, s); T('lower energy, absorbed more', { x: 320, y: 149, fill: MUT, 'font-size': 10 }, s);
-  }
-  draw();
-})();
-
-/* 4. Poisson and log-likelihood */
-(() => {
-  const F = fig(4, 190); if (!F) return;
-  const mean = slider(F.ctl, 'Expected count ȳ', 1, 30, 1, 10, v => v, draw);
-  const meas = slider(F.ctl, 'Measured count y', 0, 30, 1, 13, v => v, draw);
-  const pmf = (k, m) => { let l = -m + k * Math.log(m); for (let i = 2; i <= k; i++) l -= Math.log(i); return Math.exp(l); };
-  function draw() {
-    const s = F.svg; clear(s); const m = mean(), y = meas();
-    const P = frame(s, [30, 14, 175, 140], [0, 31], [0, 0.4], 'count y', 'P');
-    for (let k = 0; k <= 30; k++) S('rect', { x: P.X(k) + 0.5, y: P.Y(pmf(k, m)), width: 4.5, height: P.Y(0) - P.Y(pmf(k, m)), fill: k === y ? RED : ACC, opacity: k === y ? 1 : 0.6 }, s);
-    T('± √ȳ = ±' + Math.sqrt(m).toFixed(1), { x: 200, y: 26, 'text-anchor': 'end', fill: MUT, 'font-size': 10 }, s);
-    const ll = b => y * Math.log(b) - b, lo = ll(y || 0.5);
-    const Q = frame(s, [262, 14, 165, 140], [0.5, 31], [lo - 25, lo + 2], 'guess ȳ', 'L');
-    Q.curve(ll, { stroke: ACC });
-    S('line', { x1: Q.X(Math.max(0.5, y)), x2: Q.X(Math.max(0.5, y)), y1: 14, y2: 154, stroke: RED, 'stroke-dasharray': '3 3' }, s);
-    T('peak at ȳ = y = ' + y, { x: 425, y: 26, 'text-anchor': 'end', fill: RED, 'font-size': 10 }, s);
+    const s = F.svg; clear(s); const g = gam(), R = 0.5, n = 36, C = 170 / n, ox = 34, oy = 10;
+    const phi = (u, e) => LP(u, e) + g * LD(e);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const u = -R + 2 * R * (i + 0.5) / n, e = R - 2 * R * (j + 0.5) / n, v = Math.exp(phi(u, e) / 2);
+      S('rect', { x: ox + i * C, y: oy + j * C, width: C + 0.3, height: C + 0.3, fill: `color-mix(in srgb, var(--accent) ${Math.round(v * 90)}%, transparent)` }, s);
+    }
+    S('rect', { x: ox, y: oy, width: 170, height: 170, fill: 'none', stroke: MUT }, s);
+    const X = u => ox + (u + R) / (2 * R) * 170, Y = e => oy + (R - e) / (2 * R) * 170;
+    T('activity change ln(p)', { x: ox + 85, y: oy + 185, 'text-anchor': 'middle', fill: MUT, 'font-size': 10 }, s);
+    T('ℓ change', { x: ox - 4, y: oy + 8, 'text-anchor': 'end', fill: MUT, 'font-size': 10 }, s);
+    // blind direction (prompts alone): u − e = const
+    S('line', { x1: X(-R), y1: Y(-R - (U0 - E0)), x2: X(R), y2: Y(R - (U0 - E0)), stroke: RED, 'stroke-dasharray': '4 3', 'stroke-width': 1.2 }, s);
+    if (g > 0) { S('circle', { cx: X(U0), cy: Y(E0), r: 4.5, fill: GRN, stroke: 'var(--bg)', 'stroke-width': 1.5 }, s); }
+    // right: slice along the blind direction
+    const P = frame(s, [256, 14, 172, 150], [-R, R], [-6, 0.5], 'shift ε along the red line', 'L');
+    const along = t => [U0 + t, E0 + t];
+    P.curve(t => LP(...along(t)), { stroke: RED });
+    P.curve(t => g * LD(along(t)[1]), { stroke: GRN, 'stroke-dasharray': '5 3' });
+    P.curve(t => phi(...along(t)), { 'stroke-width': 2.5 });
+    const sd = g > 0 ? 1 / Math.sqrt(g * ND * KAPPA ** 2) : Infinity;
+    T('prompts: flat', { x: 424, y: 112, 'text-anchor': 'end', fill: RED, 'font-size': 10 }, s);
+    T('γ·DS (dashed)', { x: 424, y: 126, 'text-anchor': 'end', fill: GRN, 'font-size': 10 }, s);
+    T('Φ = sum', { x: 424, y: 140, 'text-anchor': 'end', fill: ACC, 'font-size': 10, 'font-weight': 700 }, s);
+    T(g > 0 ? 'one peak, width ∝ 1/√γ = ' + sd.toFixed(2) : 'γ = 0: flat, no unique answer', { x: 256, y: 202, fill: g > 0 ? ACC : RED, 'font-size': 10.5, 'font-weight': 700 }, s);
   }
   draw();
 })();
@@ -135,15 +133,34 @@ const defs = svg => { const d = S('defs', {}, svg), m = S('marker', { id: 'vArr'
   draw();
 })();
 
-/* 6. blind direction */
+/* 6. TOF shrinks crosstalk, but one constant stays */
 (() => {
-  const F = fig(6, 170); if (!F) return;
-  const eps = slider(F.ctl, 'ε: activity × e^ε, ℓ + ε', -0.5, 0.5, 0.01, 0.3, v => v.toFixed(2), draw);
+  const F = fig(6, 210); if (!F) return;
+  const ST = [['off', Infinity], ['1200 ps', 1200], ['800 ps', 800], ['500 ps', 500], ['300 ps', 300], ['150 ps', 150], ['50 ps', 50]];
+  const tof = slider(F.ctl, 'TOF resolution', 0, 6, 1, 0, v => ST[v][0], draw);
+  let ds = false; const b = button(F.ctl, 'Add DS events: off', () => { ds = !ds; b.textContent = 'Add DS events: ' + (ds ? 'on' : 'off'); draw(); });
+  const NL = 14, rnd = [0.9, -0.7, 0.4, 1.0, -0.9, 0.2, -0.4, 0.8, -1.0, 0.5, -0.2, 0.7, -0.6, 0.1], C0 = 0.35;
+  const spread = fw => isFinite(fw) ? fw / (fw + 450) : 1;   // illustrative: per-line freedom left by TOF
   function draw() {
-    const s = F.svg; clear(s); const e = eps(), l = 1.5;
-    const rows = [['activity on line  p', Math.exp(e), ACC, 1.8], ['attenuation  e^(−ℓ)', Math.exp(-(l + e)) / Math.exp(-l), ACC, 1.8], ['prompts  p·e^(−ℓ)', 1, RED, 1.8], ['DS events  β·e^(−κℓ)', Math.exp(-KAPPA * e), GRN, 1.8]];
-    rows.forEach(([n, v, c, mx], k) => { const y = 14 + k * 36; T(n, { x: 168, y: y + 15, 'text-anchor': 'end' }, s); S('line', { x1: 176 + 120, x2: 176 + 120, y1: y - 2, y2: y + 24, stroke: LIN, 'stroke-dasharray': '2 2' }, s); S('rect', { x: 176, y, width: 120 * v, height: 20, rx: 3, fill: c, opacity: 0.8 }, s); const ch = (v - 1) * 100; T((ch >= 0 ? '+' : '') + ch.toFixed(1) + '%', { x: 182 + 120 * v, y: y + 15, class: 'mono', 'font-weight': k > 1 ? 700 : 400 }, s); });
-    T('dotted line = before the change', { x: 296, y: 162, 'text-anchor': 'middle', fill: MUT, 'font-size': 10 }, s);
+    const s = F.svg; clear(s); const fw = ST[tof()][1], sp = spread(fw), c = ds ? 0 : C0;
+    T('possible error in each line integral ℓᵢ', { x: 20, y: 14, fill: MUT, 'font-size': 10 }, s);
+    const y0 = 95, k = 50;
+    S('line', { x1: 20, x2: 250, y1: y0, y2: y0, stroke: MUT }, s);
+    S('line', { x1: 20, x2: 250, y1: y0 - c * k, y2: y0 - c * k, stroke: RED, 'stroke-dasharray': '5 3', 'stroke-width': 1.5 }, s);
+    for (let i = 0; i < NL; i++) {
+      const v = c + sp * rnd[i] * (ds ? 0.15 : 1), x = 26 + i * 16;
+      S('rect', { x, y: Math.min(y0, y0 - v * k), width: 11, height: Math.abs(v * k), rx: 2, fill: ACC, opacity: 0.75 }, s);
+    }
+    T(ds ? 'dashed: constant c = 0, fixed by DS' : 'dashed: shared constant c', { x: 250, y: 30, 'text-anchor': 'end', fill: RED, 'font-size': 10 }, s);
+    T('lines i →', { x: 250, y: y0 + 62, 'text-anchor': 'end', fill: MUT, 'font-size': 10 }, s);
+    // right: error vs TOF resolution
+    const P = frame(s, [298, 18, 130, 130], [0, 6], [0, 1.4], 'better TOF →', 'error');
+    P.curve(t => spread(ST[Math.round(t)][1]), { stroke: ACC }, 6);
+    P.curve(() => c, { stroke: RED, 'stroke-dasharray': '5 3' }, 6);
+    S('circle', { cx: P.X(tof()), cy: P.Y(sp), r: 4, fill: ACC }, s);
+    T('crosstalk', { x: 428, y: 40, 'text-anchor': 'end', fill: ACC, 'font-size': 10 }, s);
+    T('floor = c', { x: 428, y: P.Y(c) - 5, 'text-anchor': 'end', fill: RED, 'font-size': 10 }, s);
+    T(ds ? 'With DS events every line integral is pinned, constant included.' : fw === Infinity ? 'No TOF: every line has its own free error (crosstalk).' : 'TOF: line errors shrink toward one shared constant, never below it.', { x: 20, y: 200, fill: 'var(--text)', 'font-size': 10.5, 'font-weight': 600 }, s);
   }
   draw();
 })();

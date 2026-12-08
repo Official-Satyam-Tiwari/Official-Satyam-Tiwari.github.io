@@ -140,8 +140,6 @@
     \[ \bar y_i^{\mathrm{DS}} = \beta\, e^{-\kappa\,\ell_i}, \qquad \kappa = \frac{\mu_{\text{water}}(E')}{\mu_{\text{water}}(511\,\text{keV})} \approx 1.47 . \tag{5} \]
     <p>\(\kappa\) is the mean of this ratio over the measured DS events, using \(E'\) from the measured \(E_B\) (1.479 for the cylinder, 1.472 for ICRP 110).</p>
     <p class="why"><b>Why it matters:</b> compare with (3). The DS model contains the activity <b>only through the common factor \(\beta\)</b>, not line by line. Whatever the activity does along a line, the DS count on that line responds only to \(\ell_i\).</p>
-  
-    <figure class="mviz" data-viz="3"><figcaption>Prompts (red) need the activity on the line; DS events (green) do not. Change the activity: only the prompt curve moves.</figcaption></figure>
   </div></details></li>
 
   <li><details><summary><span class="mn mono">4</span><span><b>Write the likelihood</b><small>Poisson statistics and the DS-MLAA objective</small></span></summary><div class="mbody">
@@ -151,7 +149,7 @@
     \[ \Phi(\boldsymbol\lambda,\boldsymbol\mu) = \underbrace{L\big(\mathbf y;\bar{\mathbf y}(\boldsymbol\lambda,\boldsymbol\mu)\big)}_{\text{prompts}} \;+\; \gamma\,\underbrace{L\big(\mathbf y^{\mathrm{DS}};\bar{\mathbf y}^{\mathrm{DS}}(\boldsymbol\mu)\big)}_{\text{DS events}} . \tag{8} \]
     <p>For \(\gamma = 1\) this is the exact joint log-likelihood. \(\gamma \ge 0\) is a design choice of the estimator, not a property of the data: \(\gamma = 0\) is plain MLAA (or TOF-MLAA), and large \(\gamma\) trusts the DS events more.</p>
   
-    <figure class="mviz" data-viz="4"><figcaption>Left: Poisson counts for an expected value ȳ. Right: the log-likelihood of ȳ given a measured count y. It peaks exactly at ȳ = y.</figcaption></figure>
+    <figure class="mviz" data-viz="4"><figcaption>Left: Φ over a change in activity and in ℓ along one line (darker = higher). The prompts alone form a ridge along the red line: every point on it fits equally. Raise γ and the DS term turns the ridge into one peak (green). Right: Φ along the red line.</figcaption></figure>
   </div></details></li>
 
   <li><details><summary><span class="mn mono">5</span><span><b>Linearize in the line integrals</b><small>how a small change of the parameters moves the data</small></span></summary><div class="mbody">
@@ -173,7 +171,7 @@
     <p>i.e. scale the activity by \(e^{\varepsilon}\) and add \(\varepsilon\) to every line integral. This is the <b>global constant that TOF data cannot determine</b>.</p>
     <p><b>The DS events</b>, by (6), respond to \(\delta\ell_i\) directly: \(\delta\ln\bar y_i^{\mathrm{DS}} = \delta b - \kappa\,\delta\ell_i\), on lines that do not depend on where the activity is. They can break both ambiguities.</p>
   
-    <figure class="mviz" data-viz="6"><figcaption>Raise the activity by e^ε and the attenuation by ε: the prompt count does not move, but the DS count does.</figcaption></figure>
+    <figure class="mviz" data-viz="6"><figcaption>Illustration. Without TOF each line integral can be wrong by its own amount. Sharper TOF ties the lines together, so the errors shrink toward one shared constant c, but never below it. Add the DS events to pin c.</figcaption></figure>
   </div></details></li>
 
   <li><details><summary><span class="mn mono">7</span><span><b>Measure identifiability with Fisher information</b><small>turning "the data can see it" into a number</small></span></summary><div class="mbody">
