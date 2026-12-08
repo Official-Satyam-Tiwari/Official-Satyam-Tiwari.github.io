@@ -28,6 +28,14 @@ const KAPPA = 1.47;
   btn.onclick = () => { const o = $('#authMore').hidden; $('#authMore').hidden = !o; $('#authDots').hidden = o; btn.textContent = o ? 'show fewer' : 'show all 34'; btn.setAttribute('aria-expanded', o); };
 })();
 
+/* ---------- mathematics: KaTeX + open/close all steps ---------- */
+(() => {
+  const sec = $('#math');
+  if (window.renderMathInElement) renderMathInElement(sec, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false });
+  const btn = $('#mathAll'), steps = $$('#math details');
+  btn.onclick = () => { const open = steps.some(d => !d.open); steps.forEach(d => d.open = open); btn.textContent = open ? 'close all steps' : 'open all steps'; };
+})();
+
 /* ---------- hero: Fig. 1(a) as SVG ---------- */
 (() => {
   const g = $('#heroSvg'), R = 38;
