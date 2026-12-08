@@ -47,6 +47,7 @@
   <input id="tk" type="range" min="0" max="100" step="1">
   <div class="ends"><span id="tlo"></span><span id="thi"></span></div>
 </div>
+<dialog id="xpDlg" aria-labelledby="xpH"><div class="xptop"><h3 id="xpH"></h3><button type="button" class="xpclose" aria-label="Close">×</button></div><div id="xpB"></div><p class="xpnext" id="xpRel"></p></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <header class="phero" id="top">
@@ -104,29 +105,33 @@
 <section id="math"><div class="wrap">
   <div class="label mono">02</div>
   <h2>The mathematics, step by step</h2>
-  <p class="intro">From the physics of one photon to the update rules that run on the GPU. Each step says what is done and why. Equation numbers in brackets refer to the paper. Open a step, or <button type="button" class="linkbtn" id="mathAll">open all steps</button>.</p>
+  <p class="intro">From the physics of one photon to the update rules that run on the GPU. Each step says what is done and why. Equation numbers in brackets refer to the paper. Click any <button type="button" class="xp" data-x="howto">dotted term</button> for a plain-language explanation. Open a step, or <button type="button" class="linkbtn" id="mathAll">open all steps</button>.</p>
   <ol class="msteps">
 
   <li><details open><summary><span class="mn mono">1</span><span><b>Discretize the object</b><small>voxels, path lengths and line integrals</small></span></summary><div class="mbody">
-    <p>Split the field of view into voxels \(j = 1,\dots,J\). Each voxel has an activity \(\lambda_j\) (annihilations per unit time) and an attenuation coefficient \(\mu_j\) at 511 keV. For a line of response \(i\) through the scanner, let \(g_{ij}\) be the length of the line inside voxel \(j\) (Siddon path lengths). The matrix \(\mathbf G = (g_{ij})\) is the system matrix.</p>
-    <p>The attenuation a photon meets along line \(i\) is the integral of \(\mu\) along it. On the voxel grid the integral becomes a sum:</p>
+    <p>Split the field of view into <button type="button" class="xp" data-x="voxel">voxels</button> \(j = 1,\dots,J\). Each voxel has an activity \(\lambda_j\) (annihilations per unit time) and an attenuation coefficient \(\mu_j\) at 511 keV. For a line of response \(i\) through the scanner, let \(g_{ij}\) be the length of the line inside voxel \(j\) (<button type="button" class="xp" data-x="siddon">Siddon path lengths</button>). The matrix \(\mathbf G = (g_{ij})\) is the <button type="button" class="xp" data-x="matrix">system matrix</button>.</p>
+    <p>The attenuation a photon meets along line \(i\) is the <button type="button" class="xp" data-x="lineint">integral</button> of \(\mu\) along it. On the voxel grid the integral becomes a sum:</p>
     \[ \ell_i \;=\; \int_{\text{line } i} \mu \,\mathrm{d}s \;\approx\; \sum_j g_{ij}\,\mu_j . \tag{1} \]
     <p class="why"><b>Why:</b> every model below depends on \(\mu\) only through these line integrals \(\ell_i\). That is what makes the problem tractable, and it is also where the ambiguities will come from.</p>
+  
+    <figure class="mviz" data-viz="1"><figcaption>Drag the slider to tilt a line through a voxelized body. Highlighted voxels are the ones the line crosses; the line integral ℓ adds μ × path length over them.</figcaption></figure>
   </div></details></li>
 
   <li><details><summary><span class="mn mono">2</span><span><b>Model the prompts</b><small>why attenuation factors out of the line</small></span></summary><div class="mbody">
-    <p>An annihilation at position \(x\) on line \(i\) emits two back-to-back photons, one towards each end. By Beer–Lambert, a photon survives a path with probability \(e^{-\int \mu}\). Both must survive:</p>
+    <p>An annihilation at position \(x\) on line \(i\) emits two back-to-back photons, one towards each end. By <button type="button" class="xp" data-x="beer">Beer–Lambert</button>, a photon survives a path with probability \(e^{-\int \mu}\). Both must survive:</p>
     \[ e^{-\int_x^{\text{end}}\mu}\; e^{-\int_{\text{start}}^{x}\mu} \;=\; e^{-\int_{\text{start}}^{\text{end}}\mu} \;=\; e^{-\ell_i}. \tag{2} \]
     <p>The two partial integrals add up to the whole line, so the survival probability is <b>the same for every \(x\)</b>. The attenuation therefore multiplies the whole line, and the expected prompt count factorizes:</p>
     \[ \bar y_i = a_i\,p_i, \qquad a_i = e^{-\ell_i}, \qquad p_i = c\sum_j h_{ij}\,\lambda_j . \tag{3} \]
-    <p>Without TOF, \(h_{ij} = g_{ij}\). With TOF, \(h_{ij}\) is \(g_{ij}\) weighted by a Gaussian (width \(\sigma\)) centred on the measured annihilation position along the line. The constant \(c\) collects sensitivity and acquisition time.</p>
+    <p><button type="button" class="xp" data-x="tof">Without TOF</button>, \(h_{ij} = g_{ij}\). With TOF, \(h_{ij}\) is \(g_{ij}\) weighted by a Gaussian (width \(\sigma\)) centred on the measured annihilation position along the line. The constant \(c\) collects sensitivity and acquisition time.</p>
     <p class="why"><b>Why it matters:</b> the prompts only ever see the <i>product</i> of an attenuation factor and an emission factor. Step 6 shows that this product structure is the root of the crosstalk.</p>
+  
+    <figure class="mviz" data-viz="2"><figcaption>Move the annihilation point along the line. Each photon's survival changes, but their product, the pair's survival, stays the same.</figcaption></figure>
   </div></details></li>
 
   <li><details><summary><span class="mn mono">3</span><span><b>Model the detector-scatter events</b><small>a transmission scan that does not see the activity</small></span></summary><div class="mbody">
-    <p>A DS event: a 511 keV photon Compton-scatters in module B, deposits \(E_B\), and the scattered photon of energy \(E' = 511\,\text{keV} - E_B\) is detected in module C. The expected count on DS line \(i\) (B→C) is a product of three factors:</p>
+    <p>A DS event: a 511 keV photon <button type="button" class="xp" data-x="compton">Compton-scatters</button> in module B, deposits \(E_B\), and the scattered photon of energy \(E' = 511\,\text{keV} - E_B\) is detected in module C. The expected count on DS line \(i\) (B→C) is a product of three factors:</p>
     \[ \bar y_i^{\mathrm{DS}} = n_B\; P_{B\to C}\; \exp\!\Big(-\sum_j g_{ij}\,\mu_j(E')\Big). \tag{4} \]
-    <p>\(n_B\): photons first interacting in B. \(P_{B\to C}\): probability of scattering towards C and being detected there (Klein–Nishina and geometry). The exponential: survival of the scattered photon across the object, at energy \(E'\).</p>
+    <p>\(n_B\): photons first interacting in B. \(P_{B\to C}\): probability of scattering towards C and being detected there (<button type="button" class="xp" data-x="kn">Klein–Nishina</button> and geometry). The exponential: survival of the scattered photon across the object, at energy \(E'\).</p>
     <p>Two approximations make this usable:</p>
     <ol class="mlist">
       <li><b>Energy scaling.</b> At 170–511 keV Compton scattering dominates in tissue, so \(\mu_j(E') \approx \kappa\,\mu_j(511\,\text{keV})\) with one ratio \(\kappa = \mu_{\text{water}}(E')/\mu_{\text{water}}(511)\) for all tissues. Then \(\sum_j g_{ij}\mu_j(E') = \kappa\,\ell_i\).</li>
@@ -135,51 +140,61 @@
     \[ \bar y_i^{\mathrm{DS}} = \beta\, e^{-\kappa\,\ell_i}, \qquad \kappa = \frac{\mu_{\text{water}}(E')}{\mu_{\text{water}}(511\,\text{keV})} \approx 1.47 . \tag{5} \]
     <p>\(\kappa\) is the mean of this ratio over the measured DS events, using \(E'\) from the measured \(E_B\) (1.479 for the cylinder, 1.472 for ICRP 110).</p>
     <p class="why"><b>Why it matters:</b> compare with (3). The DS model contains the activity <b>only through the common factor \(\beta\)</b>, not line by line. Whatever the activity does along a line, the DS count on that line responds only to \(\ell_i\).</p>
+  
+    <figure class="mviz" data-viz="3"><figcaption>Prompts (red) need the activity on the line; DS events (green) do not. Change the activity: only the prompt curve moves.</figcaption></figure>
   </div></details></li>
 
   <li><details><summary><span class="mn mono">4</span><span><b>Write the likelihood</b><small>Poisson statistics and the DS-MLAA objective</small></span></summary><div class="mbody">
-    <p>Counts are Poisson: \(P(y\mid\bar y) = \bar y^{\,y} e^{-\bar y}/y!\). Taking the logarithm and dropping \(\ln y!\), which does not depend on the parameters, gives the Poisson log-likelihood of a data set:</p>
+    <p>Counts are <button type="button" class="xp" data-x="poisson">Poisson</button>: \(P(y\mid\bar y) = \bar y^{\,y} e^{-\bar y}/y!\). Taking the <button type="button" class="xp" data-x="log">logarithm</button> and dropping \(\ln y!\), which does not depend on the parameters, gives the <button type="button" class="xp" data-x="loglik">Poisson log-likelihood</button> of a data set:</p>
     \[ L(\mathbf y;\bar{\mathbf y}) = \sum_i \big(y_i \ln \bar y_i - \bar y_i\big). \]
-    <p>Prompts and DS events are two independent data sets, so their log-likelihoods add. DS-MLAA maximizes</p>
+    <p>Prompts and DS events are two <button type="button" class="xp" data-x="indep">independent data sets</button>, so their log-likelihoods add. DS-MLAA maximizes</p>
     \[ \Phi(\boldsymbol\lambda,\boldsymbol\mu) = \underbrace{L\big(\mathbf y;\bar{\mathbf y}(\boldsymbol\lambda,\boldsymbol\mu)\big)}_{\text{prompts}} \;+\; \gamma\,\underbrace{L\big(\mathbf y^{\mathrm{DS}};\bar{\mathbf y}^{\mathrm{DS}}(\boldsymbol\mu)\big)}_{\text{DS events}} . \tag{8} \]
     <p>For \(\gamma = 1\) this is the exact joint log-likelihood. \(\gamma \ge 0\) is a design choice of the estimator, not a property of the data: \(\gamma = 0\) is plain MLAA (or TOF-MLAA), and large \(\gamma\) trusts the DS events more.</p>
+  
+    <figure class="mviz" data-viz="4"><figcaption>Left: Poisson counts for an expected value ȳ. Right: the log-likelihood of ȳ given a measured count y. It peaks exactly at ȳ = y.</figcaption></figure>
   </div></details></li>
 
   <li><details><summary><span class="mn mono">5</span><span><b>Linearize in the line integrals</b><small>how a small change of the parameters moves the data</small></span></summary><div class="mbody">
     <p>Take logarithms of (3) and (5), with \(b = \ln\beta\). Both become linear in \(\ell_i\):</p>
     \[ \ln \bar y_i = \ln p_i - \ell_i, \qquad \ln \bar y_i^{\mathrm{DS}} = b - \kappa\,\ell_i . \tag{6} \]
-    <p>Now perturb the parameters by \((\delta\boldsymbol\lambda, \delta\boldsymbol\mu)\). Then \(\delta p_i = c\sum_j h_{ij}\delta\lambda_j\) and \(\delta\ell_i = \sum_j g_{ij}\delta\mu_j\), and to first order \(\delta\ln\bar y = \delta\bar y/\bar y\):</p>
+    <p>Now perturb the parameters by \((\delta\boldsymbol\lambda, \delta\boldsymbol\mu)\). Then \(\delta p_i = c\sum_j h_{ij}\delta\lambda_j\) and \(\delta\ell_i = \sum_j g_{ij}\delta\mu_j\), and to <button type="button" class="xp" data-x="firstorder">first order</button> \(\delta\ln\bar y = \delta\bar y/\bar y\):</p>
     \[ \frac{\delta\bar y_i}{\bar y_i} = \frac{\delta p_i}{p_i} - \delta\ell_i = \frac{c\sum_j h_{ij}\,\delta\lambda_j}{c\sum_j h_{ij}\,\lambda_j} - \sum_j g_{ij}\,\delta\mu_j . \tag{7} \]
     <p class="why"><b>Why:</b> a reconstruction can only tell two parameter sets apart if they predict different data. Equation (7) says exactly which changes the prompts can detect.</p>
+  
+    <figure class="mviz" data-viz="5"><figcaption>The exponential (solid) and its straight-line approximation at the chosen point (dashed). For small steps the two agree: that is 'first order'.</figcaption></figure>
   </div></details></li>
 
   <li><details><summary><span class="mn mono">6</span><span><b>Find the blind directions</b><small>crosstalk without TOF, a constant with TOF</small></span></summary><div class="mbody">
     <p>The prompts cannot detect any change for which (7) vanishes on every line, i.e.</p>
     \[ \frac{\delta p_i}{p_i} = \delta\ell_i \quad\text{for all } i . \]
-    <p><b>Without TOF</b> there are many such changes: raise the activity along a line by some fraction and raise its attenuation integral by the same amount, and the prompts do not move. This is the <b>crosstalk</b> of MLAA. Try the "MLAA crosstalk" preset in the explorer below.</p>
+    <p><b>Without TOF</b> there are many such changes: raise the activity along a line by some fraction and raise its attenuation integral by the same amount, and the prompts do not move. This is the <button type="button" class="xp" data-x="ambig"><b>crosstalk</b></button> of MLAA. Try the "MLAA crosstalk" preset in the explorer below.</p>
     <p><b>With TOF</b>, (3) holds separately at each TOF position \(x\) along the line, so the condition becomes \(\delta p_i(x)/p_i(x) = \delta\ell_i\) for <i>every</i> \(x\). The right-hand side does not depend on \(x\), so the activity must change by the same factor everywhere. In the continuous limit the only solution is</p>
     \[ \delta\boldsymbol\lambda = \varepsilon\,\boldsymbol\lambda, \qquad \delta\ell_i = \varepsilon \ \text{ on every line}, \]
     <p>i.e. scale the activity by \(e^{\varepsilon}\) and add \(\varepsilon\) to every line integral. This is the <b>global constant that TOF data cannot determine</b>.</p>
     <p><b>The DS events</b>, by (6), respond to \(\delta\ell_i\) directly: \(\delta\ln\bar y_i^{\mathrm{DS}} = \delta b - \kappa\,\delta\ell_i\), on lines that do not depend on where the activity is. They can break both ambiguities.</p>
+  
+    <figure class="mviz" data-viz="6"><figcaption>Raise the activity by e^ε and the attenuation by ε: the prompt count does not move, but the DS count does.</figcaption></figure>
   </div></details></li>
 
   <li><details><summary><span class="mn mono">7</span><span><b>Measure identifiability with Fisher information</b><small>turning "the data can see it" into a number</small></span></summary><div class="mbody">
-    <p>The Fisher information measures how strongly the data respond to a small parameter change. For one Poisson count with mean \(\bar y\), the score is \(\partial_\theta \ln P = (y/\bar y - 1)\,\partial_\theta\bar y\), and since \(\mathrm{Var}(y) = \bar y\),</p>
+    <p>The <button type="button" class="xp" data-x="fisher">Fisher information</button> measures how strongly the data respond to a small parameter change. For one Poisson count with mean \(\bar y\), the <button type="button" class="xp" data-x="score">score</button> is \(\partial_\theta \ln P = (y/\bar y - 1)\,\partial_\theta\bar y\), and since \(\mathrm{Var}(y) = \bar y\),</p>
     \[ \mathbb E\big[(\partial_\theta \ln P)^2\big] = \frac{(\partial_\theta \bar y)^2}{\bar y} = \bar y\,\Big(\frac{\partial_\theta\bar y}{\bar y}\Big)^2 . \]
-    <p>So for Poisson data: <i>expected count × (relative change of the expected count)²</i>, summed over all measurements. With (7) for the prompts and (6) for the DS events, the information along a direction \((\delta\boldsymbol\lambda,\delta\boldsymbol\mu,\delta b)\) is</p>
+    <p>So for <button type="button" class="xp" data-x="variance">Poisson data</button>: <i>expected count × (relative change of the expected count)²</i>, summed over all measurements. With (7) for the prompts and (6) for the DS events, the information along a direction \((\delta\boldsymbol\lambda,\delta\boldsymbol\mu,\delta b)\) is</p>
     \[ I = \underbrace{\sum_i \bar y_i \Big(\frac{\delta p_i}{p_i} - \delta\ell_i\Big)^2}_{\text{prompts}} \;+\; \underbrace{\sum_i \bar y_i^{\mathrm{DS}} \big(\delta b - \kappa\,\delta\ell_i\big)^2}_{\text{DS events}} . \tag{12} \]
     <p>With TOF, the prompt sum also runs over TOF positions. \(I\) is a property of the data, independent of \(\gamma\). A direction with \(I = 0\) cannot be detected, to first order, by any amount of data. The prompt sum vanishes for the crosstalk and scale directions of step 6; the DS sum vanishes only if \(\kappa\,\delta\ell_i = \delta b\) on every DS line.</p>
+  
+    <figure class="mviz" data-viz="7"><figcaption>Two noisy count distributions: before and after a small change. Fisher information is how far apart they are, measured in units of the noise.</figcaption></figure>
   </div></details></li>
 
   <li><details><summary><span class="mn mono">8</span><span><b>Prove local uniqueness</b><small>Proposition 1 and its three assumptions</small></span></summary><div class="mbody">
-    <p>Let \(\mathbf G_{\mathrm{DS}}\) be the rows of \(\mathbf G\) for DS lines, \(\mathbf H = (c\,h_{ij})\) the prompt lines with \(\bar y_i \gt 0\), and \(\mathbf 1\) the vector of ones. On the voxels where \(\lambda\) and \(\mu\) are free (the support), assume:</p>
+    <p>Let \(\mathbf G_{\mathrm{DS}}\) be the rows of \(\mathbf G\) for DS lines, \(\mathbf H = (c\,h_{ij})\) the prompt lines with \(\bar y_i \gt 0\), and \(\mathbf 1\) the vector of ones. On the voxels where \(\lambda\) and \(\mu\) are free (<button type="button" class="xp" data-x="support">the support</button>), assume:</p>
     <ol class="mlist">
       <li><b>(A1)</b> the prompts determine the activity when the attenuation is known: \(\mathbf H\,\delta\boldsymbol\lambda = 0 \Rightarrow \delta\boldsymbol\lambda = 0\);</li>
       <li><b>(A2)</b> the DS lines determine the attenuation: \(\mathbf G_{\mathrm{DS}}\,\delta\boldsymbol\mu = 0 \Rightarrow \delta\boldsymbol\mu = 0\);</li>
       <li><b>(A3)</b> no attenuation change shifts all DS line integrals by the same amount: \(\mathbf G_{\mathrm{DS}}\,\delta\boldsymbol\mu = t\,\mathbf 1 \Rightarrow t = 0\).</li>
     </ol>
-    <p><b>Claim:</b> then \(I \gt 0\) for every non-zero \((\delta\boldsymbol\lambda,\delta\boldsymbol\mu,\delta b)\), so the solution is locally unique.</p>
-    <p><b>Proof, line by line.</b></p>
+    <p><b>Claim:</b> then \(I \gt 0\) for every non-zero \((\delta\boldsymbol\lambda,\delta\boldsymbol\mu,\delta b)\), so the solution is <button type="button" class="xp" data-x="unique">locally unique</button>.</p>
+    <p><b><button type="button" class="xp" data-x="proof">Proof, line by line.</button></b></p>
     <ol class="mlist">
       <li>Both sums in (12) are sums of non-negative squares weighted by positive counts, so \(I = 0\) requires <i>each square</i> to vanish.</li>
       <li>The DS squares vanish ⇒ \(\kappa\,\delta\ell_i = \delta b\) on every DS line ⇒ \(\mathbf G_{\mathrm{DS}}\,\delta\boldsymbol\mu = (\delta b/\kappa)\,\mathbf 1\).</li>
@@ -188,37 +203,47 @@
       <li>By (A1), \(\delta\boldsymbol\lambda = 0\). Every component is zero. ∎</li>
     </ol>
     <p class="why"><b>Reading the assumptions:</b> (A1) is ordinary emission tomography. (A2) holds when DS lines cross the object in enough directions, as with modules all around the ring. (A3) holds when some DS lines cross no voxel of the support: their \(\delta\ell_i\) is zero, so the shift \(t\) must be zero. These are the many DS lines that pass only through air, whose counts depend on \(\beta\) alone. That is why the DS events also fix the attenuation <i>outside</i> the activity.</p>
+  
+    <figure class="mviz" data-viz="8"><figcaption>The proof as a chain: each assumption removes one possible invisible change, until nothing is left.</figcaption></figure>
   </div></details></li>
 
   <li><details><summary><span class="mn mono">9</span><span><b>Activity update: MLEM</b><small>the DS term drops out when μ is fixed</small></span></summary><div class="mbody">
-    <p>With \(\boldsymbol\mu\) fixed, the DS term of (8) does not depend on \(\boldsymbol\lambda\), so maximizing \(\Phi\) over \(\boldsymbol\lambda\) is ordinary emission reconstruction with known attenuation. Its expectation-maximization step, written in list mode over the measured prompt events \(e\), is</p>
+    <p>With \(\boldsymbol\mu\) fixed, the DS term of (8) does not depend on \(\boldsymbol\lambda\), so maximizing \(\Phi\) over \(\boldsymbol\lambda\) is ordinary emission reconstruction with known attenuation. Its <button type="button" class="xp" data-x="em">expectation-maximization</button> step, written in <button type="button" class="xp" data-x="listmode">list mode</button> over the measured prompt events \(e\), is</p>
     \[ \lambda_j \;\leftarrow\; \frac{\lambda_j}{s_j}\sum_e \frac{h_{ej}}{\sum_k h_{ek}\,\lambda_k}, \qquad s_j = \sum_i g_{ij}\,a_i . \tag{9} \]
-    <p>\(s_j\) is the sensitivity of voxel \(j\), which includes the current attenuation factors \(a_i = e^{-\ell_i}\). With TOF the weights \(h_{ej}\) are TOF-weighted (TOF-MLEM). The update keeps \(\lambda_j \ge 0\) and never decreases the likelihood.</p>
+    <p>\(s_j\) is the <button type="button" class="xp" data-x="sens">sensitivity</button> of voxel \(j\), which includes the current attenuation factors \(a_i = e^{-\ell_i}\). With TOF the weights \(h_{ej}\) are TOF-weighted (TOF-MLEM). The update keeps \(\lambda_j \ge 0\) and never decreases the likelihood.</p>
+  
+    <figure class="mviz" data-viz="9"><figcaption>MLEM on a 1D toy. Dashed: true activity. Solid: the estimate after each iteration, starting from a flat guess.</figcaption></figure>
   </div></details></li>
 
   <li><details><summary><span class="mn mono">10</span><span><b>Attenuation gradient</b><small>differentiate both likelihood terms</small></span></summary><div class="mbody">
-    <p>Differentiate the expected counts. From (3), \(\bar y_i = p_i e^{-\ell_i}\) and \(\partial\ell_i/\partial\mu_j = g_{ij}\); from (5), the exponent carries an extra \(\kappa\):</p>
+    <p><button type="button" class="xp" data-x="deriv">Differentiate the expected counts</button>. From (3), \(\bar y_i = p_i e^{-\ell_i}\) and \(\partial\ell_i/\partial\mu_j = g_{ij}\); from (5), the exponent carries an extra \(\kappa\):</p>
     \[ \frac{\partial\bar y_i}{\partial\mu_j} = -g_{ij}\,\bar y_i, \qquad \frac{\partial\bar y_i^{\mathrm{DS}}}{\partial\mu_j} = -\kappa\,g_{ij}\,\bar y_i^{\mathrm{DS}} . \]
     <p>For a Poisson term, \(\partial L/\partial\theta = \sum_i (y_i/\bar y_i - 1)\,\partial\bar y_i/\partial\theta\). Substituting:</p>
     \[ \frac{\partial L}{\partial\mu_j} = \sum_i \Big(\frac{y_i}{\bar y_i} - 1\Big)(-g_{ij}\bar y_i) = \sum_i g_{ij}\,(\bar y_i - y_i), \]
     <p>and the same with a factor \(\kappa\) for the DS term. Adding them with weight \(\gamma\):</p>
     \[ \frac{\partial\Phi}{\partial\mu_j} = \sum_i g_{ij}\big(\bar y_i - y_i\big) + \gamma\kappa\sum_i g_{ij}\big(\bar y_i^{\mathrm{DS}} - y_i^{\mathrm{DS}}\big). \tag{10} \]
-    <p class="why"><b>Interpretation:</b> where fewer counts are measured than expected (\(y \lt \bar y\)), the gradient is positive and \(\mu_j\) increases: the object must attenuate more there. Both terms are back-projections with the same matrix \(\mathbf G\).</p>
+    <p class="why"><b>Interpretation:</b> where fewer counts are measured than expected (\(y \lt \bar y\)), the <button type="button" class="xp" data-x="gradient">gradient</button> is positive and \(\mu_j\) increases: the object must attenuate more there. Both terms are <button type="button" class="xp" data-x="backproj">back-projections</button> with the same matrix \(\mathbf G\).</p>
+  
+    <figure class="mviz" data-viz="10"><figcaption>A 4 × 4 body scanned along rows, columns and diagonals (row and column numbers shown). Each voxel is coloured by its gradient: back-projected (predicted − measured). Take steps and watch μ approach the truth.</figcaption></figure>
   </div></details></li>
 
   <li><details><summary><span class="mn mono">11</span><span><b>Attenuation update: a separable Newton step</b><small>curvature, its approximation, and the clip</small></span></summary><div class="mbody">
-    <p>Differentiate (10) once more, using the expected curvature (replace \(y\) by \(\bar y\)). Each line contributes \(g_{ij}g_{ik}\) times its count, with \(\kappa^2\) for DS lines:</p>
+    <p>Differentiate (10) once more, using the expected <button type="button" class="xp" data-x="curv">curvature</button> (replace \(y\) by \(\bar y\)). Each line contributes \(g_{ij}g_{ik}\) times its count, with \(\kappa^2\) for DS lines:</p>
     \[ \nabla^2_{\boldsymbol\mu}\Phi \approx -\mathbf G^{\!\top}\operatorname{diag}\!\big(\bar y_i + \gamma\kappa^2\,\bar y_i^{\mathrm{DS}}\big)\,\mathbf G . \]
-    <p>This matrix couples all voxels on a line, so it cannot be inverted cheaply. The standard separable approximation from transmission tomography bounds it by a diagonal: \(\big(\sum_j g_{ij}\delta\mu_j\big)^2 \le L_i \sum_j g_{ij}\,\delta\mu_j^2\) by Cauchy–Schwarz, with \(L_i = \sum_j g_{ij}\) the length of line \(i\) in the field of view. Dividing the gradient by this diagonal curvature gives a Newton-like step per voxel, clipped to physical values:</p>
+    <p>This matrix couples all voxels on a line, so it cannot be inverted cheaply. The standard separable approximation from transmission tomography bounds it by a diagonal: \(\big(\sum_j g_{ij}\delta\mu_j\big)^2 \le L_i \sum_j g_{ij}\,\delta\mu_j^2\) by <button type="button" class="xp" data-x="cs">Cauchy–Schwarz</button>, with \(L_i = \sum_j g_{ij}\) the length of line \(i\) in the field of view. Dividing the gradient by this diagonal curvature gives a <button type="button" class="xp" data-x="newton">Newton-like step</button> per voxel, clipped to physical values:</p>
     \[ \mu_j \;\leftarrow\; \left[\,\mu_j + \frac{\partial\Phi/\partial\mu_j}{\sum_i g_{ij}\,L_i\,\big(\bar y_i + \gamma\kappa^2\,\bar y_i^{\mathrm{DS}}\big)}\,\right]_0^{\mu_{\max}} . \tag{11} \]
     <p>\([\cdot]_0^{\mu_{\max}}\) clips to \([0, \mu_{\max}]\) with \(\mu_{\max} = 0.25\ \text{cm}^{-1}\). Each outer iteration runs one activity update (9) and four attenuation updates (11).</p>
+  
+    <figure class="mviz" data-viz="11"><figcaption>Newton's method on one line's log-likelihood: fit a parabola where you stand (dashed) and jump to its top.</figcaption></figure>
   </div></details></li>
 
   <li><details><summary><span class="mn mono">12</span><span><b>The two scale factors</b><small>closed-form maximum likelihood for β and c</small></span></summary><div class="mbody">
     <p>The DS blank \(\beta\) enters (5) linearly. Setting \(\partial L_{\mathrm{DS}}/\partial\beta = \sum_i \big(y_i^{\mathrm{DS}}/\beta - e^{-\kappa\ell_i}\big) = 0\) gives</p>
     \[ \beta = \frac{N_{\mathrm{DS}}}{\sum_i e^{-\kappa\,\ell_i}}, \]
     <p>with \(N_{\mathrm{DS}}\) the number of measured DS events. It is re-estimated before every attenuation update. The prompt scale is found the same way, \(c = N_{\mathrm p}/\sum_i a_i\sum_j h_{ij}\lambda_j\), set once at the first update and then kept fixed.</p>
-    <p class="why"><b>A detail:</b> the sum for \(\beta\) also includes sampled lines that leave the axial field of view (\(\ell_i = 0\), 45% of the sampled lines), so this \(\beta\) is a little lower than the exact maximizer. After each iteration a 3×3×3 median filter is applied to \(\boldsymbol\lambda\) (keeping its total) and to \(\boldsymbol\mu\).</p>
+    <p class="why"><b>A detail:</b> the sum for \(\beta\) also includes sampled lines that leave the axial field of view (\(\ell_i = 0\), 45% of the sampled lines), so this \(\beta\) is a little lower than the exact maximizer. After each iteration a 3×3×3 <button type="button" class="xp" data-x="median">median filter</button> is applied to \(\boldsymbol\lambda\) (keeping its total) and to \(\boldsymbol\mu\).</p>
+  
+    <figure class="mviz" data-viz="12"><figcaption>The DS log-likelihood as a function of the blank β. Its maximum sits exactly at N_DS / Σ e^(−κℓ).</figcaption></figure>
   </div></details></li>
 
   <li><details><summary><span class="mn mono">13</span><span><b>Why it costs no more than MLAA</b><small>sharing the projections</small></span></summary><div class="mbody">
@@ -228,6 +253,8 @@
       <span>prompts y + γ·DS y<sup>DS</sup></span><span>→ gradient (10) + step (11), ×4 → μ</span><br>
       <span>update β, median filter</span><span>→ next iteration</span>
     </div>
+  
+    <figure class="mviz" data-viz="13"><figcaption>One DS-MLAA iteration. Prompts and DS events share the same back-projection, so the extra term costs no extra projections.</figcaption></figure>
   </div></details></li>
   </ol>
 </div></section>
@@ -347,6 +374,8 @@
 
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<script defer src="dsmlaa/explain.js"></script>
+<script defer src="dsmlaa/viz.js"></script>
 <script defer src="dsmlaa/page.js"></script>
 <script defer src="../js/13-theme-panel.js"></script>
 </body>

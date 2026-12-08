@@ -13,6 +13,26 @@
 .xrow em.same{color:var(--muted)}
 .xrow em.seen{color:var(--teal)}
 #gNum{white-space:nowrap;font-size:1.6rem}
+/* click-to-explain terms and popup */
+.xp{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:help;border-bottom:1.5px dotted var(--accent);line-height:inherit}
+.xp:hover,.xp:focus-visible{color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);outline:none}
+#xpDlg{position:fixed;inset:0;margin:auto;height:fit-content;max-width:min(620px,92vw);max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:20px 24px;background:var(--surface);color:var(--text);line-height:1.65;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+#xpDlg::backdrop{background:rgba(10,15,30,.45);backdrop-filter:blur(2px)}
+.xptop{display:flex;align-items:start;justify-content:space-between;gap:12px}
+.xptop h3{margin:0 0 6px;font-size:1.15rem}
+.xpclose{font-size:1.5rem;line-height:1;background:none;border:0;color:var(--muted);cursor:pointer}
+#xpB ol,#xpB ul{padding-left:1.3em}
+#xpB li{margin:.35em 0}
+#xpB .katex-display{overflow-x:auto;overflow-y:hidden}
+.xpnext{font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
+.xpnext:empty{display:none}
+/* per-step visuals */
+.mviz{margin:16px 0 4px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.mviz svg{width:100%;height:auto;display:block;max-width:640px;margin:0 auto}
+.mviz .mono{font-family:'DM Mono',monospace}
+.vctl{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:end;margin-top:8px}
+.vctl .rng{flex:1 1 200px;margin:0}
+.mviz figcaption{font-size:.84rem;color:var(--muted);margin-top:8px}
 /* mathematics walkthrough */
 .msteps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:none}
 .msteps details{border:1px solid var(--line);border-radius:12px;background:var(--surface)}

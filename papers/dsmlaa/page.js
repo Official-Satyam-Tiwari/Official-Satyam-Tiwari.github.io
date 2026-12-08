@@ -32,6 +32,19 @@ const KAPPA = 1.47;
 (() => {
   const sec = $('#math');
   if (window.renderMathInElement) renderMathInElement(sec, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false });
+  // click-to-explain popups
+  const dlg = $('#xpDlg'), KX = { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false };
+  const show = k => {
+    const e = (window.XP || {})[k]; if (!e) return;
+    $('#xpH').textContent = e[0]; $('#xpB').innerHTML = e[1];
+    const rel = e[2].filter(r => XP[r]);
+    $('#xpRel').innerHTML = rel.length ? 'Related: ' + rel.map(r => `<button type="button" class="xp" data-x="${r}">${XP[r][0]}</button>`).join(' · ') : '';
+    if (window.renderMathInElement) renderMathInElement(dlg, KX);
+    if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
+  };
+  document.addEventListener('click', ev => { const b = ev.target.closest('.xp'); if (b) { ev.preventDefault(); show(b.dataset.x); } });
+  dlg.querySelector('.xpclose').onclick = () => dlg.close();
+  dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
   const btn = $('#mathAll'), steps = $$('#math details');
   btn.onclick = () => { const open = steps.some(d => !d.open); steps.forEach(d => d.open = open); btn.textContent = open ? 'close all steps' : 'open all steps'; };
 })();
