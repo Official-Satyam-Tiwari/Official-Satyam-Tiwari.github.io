@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DS-MLAA: crosstalk and scale in joint PET reconstruction · Interactive paper | Satyam Tiwari</title>
+<meta name="description" content="Interactive version of the preprint 'DS-MLAA: Resolving Crosstalk and Scale Ambiguity in Joint Activity-Attenuation PET Reconstruction' (arXiv:2612.10156), submitted to IEEE Transactions on Medical Imaging.">
+<meta name="author" content="Satyam Tiwari">
+<meta name="theme-color" content="#f4f6fa">
+<meta property="og:title" content="DS-MLAA · Interactive paper">
+<meta property="og:description" content="Detector-scatter events make joint activity and attenuation reconstruction locally unique, with or without time of flight.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://official-satyam-tiwari.github.io/papers/ds-mlaa.html">
+<meta property="og:image" content="https://official-satyam-tiwari.github.io/assets/img/og.png">
+<link rel="canonical" href="https://official-satyam-tiwari.github.io/papers/ds-mlaa.html">
+<link rel="icon" type="image/png" href="../assets/img/favicon.png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<script>(()=>{const R=document.documentElement;let t,k;try{t=localStorage.getItem('theme');k=localStorage.getItem('themeK')}catch(e){}R.dataset.theme=t||'light';R.style.setProperty('--k',(k??0)+'%')})()</script>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="ds/paper.css">
+<link rel="stylesheet" href="dsmlaa/page.css">
+</head>
+<body class="paper">
+<a class="skip" href="#main">Skip to content</a>
+<div id="progress" aria-hidden="true"></div>
+<nav aria-label="Main"><div class="wrap">
+  <a href="../index.html" class="logo">satyam<span>.</span>tiwari</a>
+  <ul>
+    <li><a href="#idea">The idea</a></li>
+    <li><a href="#crosstalk">Crosstalk</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#studies">Studies</a></li>
+    <li><a href="#outlook">Outlook</a></li>
+    <li><a href="#cite">Cite</a></li>
+  </ul>
+  <button id="tbtn" type="button" aria-label="Theme settings" aria-expanded="false" aria-controls="tpanel">&#9680;</button>
+</div></nav>
+<div id="tpanel" role="dialog" aria-label="Theme">
+  <div class="seg"><button type="button" data-m="light">&#9728; Light</button><button type="button" data-m="dark">&#9790; Dark</button></div>
+  <label for="tk"><span>Intensity</span><output id="tkv"></output></label>
+  <input id="tk" type="range" min="0" max="100" step="1">
+  <div class="ends"><span id="tlo"></span><span id="thi"></span></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<header class="phero" id="top">
+  <div class="wrap phero-grid">
+    <div class="phero-text">
+      <a class="back mono" href="../index.html#publications">← All publications</a>
+      <p class="eyebrow mono">Preprint · arXiv:2612.10156 · Submitted to IEEE TMI</p>
+      <h1 class="ptitle">DS-MLAA: Resolving Crosstalk and Scale Ambiguity in Joint Activity–Attenuation PET Reconstruction</h1>
+      <p class="lead">Reconstructing activity and attenuation from PET data alone has two known failures: the two images leak into each other (<i>crosstalk</i>), and with time of flight the attenuation is still fixed only up to a constant. Adding <span class="mark">detector-scatter events</span> as a second likelihood term removes both.</p>
+      <p class="authors"><b>Satyam Tiwari</b>, Sushil Sharma, Eryk Czerwiński, Catalina Curceanu<span id="authMore" hidden>, Manish Das, Kavya Valsan Eliyan, Sharareh Jalali, Krzysztof Kacprzak, Tevfik Kaplanoglu, Łukasz Kapłon, Kamila Kasperska, Aleksander Khreptak, Grzegorz Korcyl, Tomasz Kozik, Karol Kubat, Deepak Kumar, Sumit Kumar Kundu, Edward Lisowski, Filip Lisowski, Justyna Mędrala-Sowa, Wiktor Mryka, Szymon Niedźwiecki, Piyush Pandey, Anand Pandey, Alessio Porcelli, Bartłomiej Rachwał, Martin Rädler, Magdalena Skurzok, Tomasz Szumlak, Pooja Tanty, Keyvan Tayefi Ardebili, Anoop Kunimmal Venadan, Ewa Łucja Stępień</span><span id="authDots">, …</span>, Paweł Moskal <button type="button" class="linkbtn" id="authBtn" aria-expanded="false" aria-controls="authMore">show all 34</button></p>
+      <p class="affil">Jagiellonian University, Kraków · J-PET Collaboration</p>
+      <div class="btns">
+        <a class="btn primary" href="https://arxiv.org/abs/2612.10156" target="_blank" rel="noopener">Read on arXiv ↗</a>
+        <a class="btn" href="https://arxiv.org/pdf/2612.10156" target="_blank" rel="noopener">PDF</a>
+        <a class="btn" href="#crosstalk">Try the crosstalk explorer</a>
+        <a class="btn" href="#cite">Cite</a>
+      </div>
+    </div>
+    <figure class="hero-fig">
+      <div class="ringbox"><svg id="heroSvg" viewBox="-44 -44 88 88" role="img" aria-label="A ring of 24 detector modules around a phantom. A true coincidence AB (red) and a detector-scatter event BC (green), in which a photon scatters in module B and crosses the phantom to module C."></svg></div>
+      <figcaption><span class="key k-a"></span>prompt AB: activity and attenuation <span class="key k-t"></span>detector scatter B → C: attenuation only</figcaption>
+    </figure>
+  </div>
+  <div class="wrap">
+    <div class="ptiles">
+      <div><b>3.6×</b><span>lower attenuation RMSE than MLAA without TOF (cylinder phantom)</span></div>
+      <div><b>0.086 → 0.030</b><span>attenuation RMSE in cm⁻¹ for the ICRP 110 trunk, no TOF</span></div>
+      <div><b>5 → 1</b><span>five initial attenuation maps, one converged answer</span></div>
+      <div><b>≤ 0.0011</b><span>cm⁻¹ change in attenuation error between 200 and 1000 ps CTR</span></div>
+      <div><b>0</b><span>extra projections per iteration: same system matrix as MLAA</span></div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section id="idea"><div class="wrap">
+  <div class="label mono">01</div>
+  <h2>The idea</h2>
+  <div class="idea-grid">
+    <div class="prose">
+      <p>Joint maximum-likelihood reconstruction of activity and attenuation (<b>MLAA</b>) would let a PET scanner correct for attenuation without a CT. Without time of flight it suffers from <b>crosstalk</b>: a change in activity along a line can be cancelled by a change in its attenuation. With TOF the activity is fixed, but the attenuation sinogram is still known only <b>up to one constant</b>.</p>
+      <p>In plastic-scintillator scanners such as J-PET, a 511 keV photon often Compton-scatters in one module (<b>B</b>) and is detected in another (<b>C</b>). Whether it reaches C depends on the attenuation along B→C, <b>not on where the activity is</b>. These <b>detector-scatter (DS) events</b> are a free transmission scan.</p>
+      <p>DS-MLAA adds them as a second Poisson term, weighted by γ: Φ(λ, μ) = L(prompts) + γ · L(DS events). A Fisher-information argument shows that the joint problem then has a locally unique solution, also for the attenuation outside the activity.</p>
+    </div>
+    <ol class="steps">
+      <li><span class="n mono">1</span><div><h3>Prompts</h3><p>ȳ<sub>i</sub> = a<sub>i</sub> p<sub>i</sub>: attenuation factor e<sup>−ℓ<sub>i</sub></sup> times the emission along line i.</p></div></li>
+      <li><span class="n mono">2</span><div><h3>DS events</h3><p>ȳ<sub>i</sub><sup>DS</sup> = β e<sup>−κℓ<sub>i</sub></sup>, with one fitted blank β and κ = μ<sub>water</sub>(E′)/μ<sub>water</sub>(511 keV) ≈ 1.47.</p></div></li>
+      <li><span class="n mono">3</span><div><h3>Alternate updates</h3><p>One (TOF-)MLEM activity update, then four attenuation updates using prompts plus γ·DS.</p></div></li>
+      <li><span class="n mono">4</span><div><h3>Same cost</h3><p>Both terms use the same system matrix, so an iteration needs no extra projections (≈ 0.5 s on one GPU).</p></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<section id="crosstalk"><div class="wrap">
+  <div class="label mono">02</div>
+  <h2>Why MLAA has crosstalk, and why DS events remove it</h2>
+  <p class="intro">One line of response through a body. Change the activity and the attenuation and see which data types notice. Prompts without TOF see only the product of the two; TOF prompts also see where along the line the activity sits; DS events see only the attenuation. A change that no data type notices cannot be reconstructed (Eq. 12 of the paper: its Fisher information is zero).</p>
+  <div class="xt">
+    <div class="panel ctl">
+      <div class="presets" role="group" aria-label="Examples" id="xtPre">
+        <button type="button" data-p="0.35,0.35,6">MLAA crosstalk</button>
+        <button type="button" data-p="0.35,0.35,0">TOF scale ambiguity</button>
+        <button type="button" data-p="0,0.35,0">Attenuation only</button>
+        <button type="button" data-p="0,0,0">Reset</button>
+      </div>
+      <label class="rng"><span>Activity scale ln(λ′/λ) = ε</span><output id="xEpsV" class="mono"></output><input id="xEps" type="range" min="-0.6" max="0.6" step="0.01" value="0.35"></label>
+      <label class="rng"><span>Attenuation change δℓ along the line</span><output id="xDlV" class="mono"></output><input id="xDl" type="range" min="-0.6" max="0.6" step="0.01" value="0.35"></label>
+      <label class="rng"><span>Activity moved along the line</span><output id="xShV" class="mono"></output><input id="xSh" type="range" min="-12" max="12" step="0.5" value="6"></label>
+    </div>
+    <figure class="panel xt-fig">
+      <figcaption><b>Along the line.</b> Shaded: body (μ). Solid: true activity; dashed: changed activity. Bars below: expected TOF prompts per position, true vs changed.</figcaption>
+      <svg id="xtSvg" viewBox="0 0 440 230" role="img" aria-label="Activity profile and TOF prompt counts along one line of response"></svg>
+    </figure>
+    <div class="panel xt-out">
+      <div class="xrow"><span>Prompts, no TOF</span><b class="mono" id="xP"></b><em id="xPv"></em></div>
+      <div class="xrow"><span>Prompts, TOF</span><b class="mono" id="xT"></b><em id="xTv"></em></div>
+      <div class="xrow"><span>DS events (B → C)</span><b class="mono" id="xD"></b><em id="xDv"></em></div>
+      <p class="note" id="xNote"></p>
+    </div>
+  </div>
+</div></section>
+
+<section id="results"><div class="wrap">
+  <div class="label mono">03</div>
+  <h2>Main comparison</h2>
+  <p class="intro">GATE 10 Monte Carlo simulations of the modular J-PET (24 modules of EJ-230 strips, CTR 490 ps) for a heterogeneous cylinder (HCP) and the ICRP 110 adult male trunk, after 20 iterations (Table III).</p>
+  <div class="res-grid">
+    <figure class="panel">
+      <figcaption><b>Four methods, one metric at a time.</b> Lower is better, except μ scale, where 1 is the truth.</figcaption>
+      <div class="row2">
+        <div class="seg2 sm" role="group" aria-label="Phantom" id="phSeg"><button type="button" data-ph="0" aria-pressed="true">HCP cylinder</button><button type="button" data-ph="1">ICRP 110 trunk</button></div>
+      </div>
+      <div class="chips" role="group" aria-label="Metric" id="mSeg"></div>
+      <svg id="resSvg" viewBox="0 0 420 230" role="img" aria-label="Bar chart comparing the four methods on the selected metric"></svg>
+    </figure>
+    <figure class="panel">
+      <figcaption><b>Does the answer depend on the start?</b> Range of the attenuation scale (mean μ / true μ, ICRP 110) after 100 iterations from five initial maps μ<sup>(0)</sup>: zero, uniform 0.1 cm⁻¹, random, 0.8 μ<sup>true</sup> and 1.2 μ<sup>true</sup>.</figcaption>
+      <svg id="initSvg" viewBox="0 0 420 230" role="img" aria-label="Range of final attenuation scale over five initial maps, per method"></svg>
+      <p class="small">With DS events all five starts end at the same attenuation; without them the result depends on the start. Partial volume at the body edge explains most of the remaining 15–22% underestimate.</p>
+    </figure>
+  </div>
+</div></section>
+
+<section id="studies"><div class="wrap">
+  <div class="label mono">04</div>
+  <h2>Robustness studies</h2>
+  <div class="res-cards">
+    <div class="panel">
+      <h3>DS weight γ</h3>
+      <p>γ = 0 is plain MLAA. Errors fall as soon as γ &gt; 0 and the optimum is broad.</p>
+      <label class="rng"><span>γ</span><output id="gV" class="mono"></output><input id="gIn" type="range" min="0" max="5" step="1" value="2"></label>
+      <p class="bignum"><b id="gNum"></b><span id="gTxt"></span></p>
+    </div>
+    <div class="panel">
+      <h3>Noise realizations</h3>
+      <p>Ten independent subsets with a tenth of the counts each. Without TOF, the attenuation RMSE fell from <b>0.087 to 0.031 cm⁻¹</b> (HCP) and <b>0.091 to 0.037 cm⁻¹</b> (ICRP 110); activity NRMSE from 95 to 74% and 90 to 70%. All differences significant (p &lt; 2 × 10⁻⁴, paired t-test).</p>
+    </div>
+    <div class="panel">
+      <h3>Counts, timing, resolution</h3>
+      <p>The DS advantage holds down to <b>5% of the counts</b> (HCP RMSE 0.032 vs 0.086 cm⁻¹). Between 200 and 1000 ps CTR the DS-TOF-MLAA attenuation error changed by at most <b>0.0011 cm⁻¹</b>. With J-PET spatial resolution modeled, the DS methods stay at ≤ 0.033 cm⁻¹ against ≥ 0.060 cm⁻¹ without DS.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="outlook"><div class="wrap">
+  <div class="label mono">05</div>
+  <h2>Why it matters, and what's next</h2>
+  <div class="out-grid">
+    <div class="panel"><h3>Impact</h3><ul class="ticks">
+      <li>Attenuation correction from the emission scan alone: no CT dose, no misregistration, useful for stand-alone and total-body PET.</li>
+      <li>Joint estimation becomes possible without TOF, e.g. on many BGO scanners, provided their DS events are recorded.</li>
+      <li>TOF and DS are complementary: TOF fixes the activity, DS fixes the attenuation constant TOF leaves open.</li>
+      <li>Relaxes timing requirements: a CTR up to 1000 ps still gives the attenuation from the scanner's own data.</li>
+    </ul></div>
+    <div class="panel"><h3>Limitations</h3><ul class="ticks warn">
+      <li>Simulation only; prompts and DS events selected from Monte Carlo truth, without phantom scatter or randoms.</li>
+      <li>One energy scale κ for all tissues; bone deviates because of its photoelectric contribution.</li>
+      <li>The DS blank is approximated by one constant β, although it varies by about 9% across the body.</li>
+      <li>Mean body attenuation still underestimated by 15–22%, mostly from partial volume at 1 cm voxels.</li>
+    </ul></div>
+    <div class="panel"><h3>Next steps</h3><ol class="nexts">
+      <li>Scatter and randoms correction</li><li>Energy-resolved κ</li><li>Analytical, line-dependent DS blank</li><li>Crystal vs plastic scanner comparison</li><li>Measurements on modular and total-body J-PET</li>
+    </ol></div>
+  </div>
+  <p class="small" style="margin-top:14px">Related: the proof-of-concept study that first reconstructed attenuation maps from DS events, <a href="ds-coincidences.html">with its own interactive simulator →</a></p>
+</div></section>
+
+<section id="cite"><div class="wrap">
+  <div class="label mono">06</div>
+  <h2>Cite this work</h2>
+  <div class="cite-grid">
+    <div class="panel bib"><div class="bibtop"><span class="mono">BibTeX</span><button type="button" class="cp" id="bibCopy">Copy</button></div><pre id="bib" class="mono"></pre></div>
+    <div class="cite-side">
+      <p class="refline">S. Tiwari <i>et al.</i>, “DS-MLAA: Resolving crosstalk and scale ambiguity in joint activity–attenuation PET reconstruction,” arXiv:2612.10156, 2026. Submitted to <i>IEEE Transactions on Medical Imaging</i> (TMI-2026-3985).</p>
+      <p class="flinks"><a href="https://arxiv.org/abs/2612.10156" target="_blank" rel="noopener">arXiv abstract ↗</a> · <a href="https://arxiv.org/pdf/2612.10156" target="_blank" rel="noopener">PDF ↗</a> · <a href="https://arxiv.org/html/2612.10156v1" target="_blank" rel="noopener">HTML version ↗</a> · <a href="https://doi.org/10.48550/arXiv.2612.10156" target="_blank" rel="noopener">DOI ↗</a></p>
+      <p class="small">The crosstalk explorer is a one-line illustration of Eqs. (6)–(12), not the paper's reconstruction. All other numbers are from the paper.</p>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p><a class="ext" href="../index.html">← Back to satyam.tiwari</a></p>
+  <p>© 2026 Satyam Tiwari · J-PET Collaboration, Jagiellonian University</p>
+</div></footer>
+
+<script src="dsmlaa/page.js"></script>
+<script src="../js/13-theme-panel.js"></script>
+</body>
+</html>

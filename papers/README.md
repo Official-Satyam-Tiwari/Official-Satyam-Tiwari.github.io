@@ -12,6 +12,7 @@ The pages reuse the main site's `../css/style.css`, `../css/theme.css` and `../j
 | Page | Folder | Paper |
 |---|---|---|
 | `ds-coincidences.html` | `ds/` | Detector-scattered coincidences for attenuation maps (arXiv:2612.04326) - see `ds/README.md` |
+| `ds-mlaa.html` | `dsmlaa/` | DS-MLAA joint activity–attenuation reconstruction (arXiv:2612.10156). No simulator (the reconstruction is too heavy for the browser): a one-line crosstalk explorer and charts of the paper's numbers. Reuses `ds/paper.css`; charts are SVG with CSS variables, so they follow the theme without `__applyTheme`. |
 
 ## Adding a new paper page
 
