@@ -1,0 +1,16 @@
+# Satyam Tiwari
+
+> Doctoral researcher in biophysics at Jagiellonian University, Kraków (J-PET group). Works on CT-less attenuation correction for PET imaging using detector-scattered coincidences, and on joint activity-attenuation reconstruction (MLAA, DS-MLAA).
+
+- ORCID: https://orcid.org/0009-0006-2293-3946
+- GitHub: https://github.com/Official-Satyam-Tiwari
+- CV (PDF): https://official-satyam-tiwari.github.io/cv.pdf
+
+## Papers with interactive pages
+
+- [DS-MLAA: Resolving Crosstalk and Scale Ambiguity in Joint Activity-Attenuation PET Reconstruction](https://official-satyam-tiwari.github.io/papers/ds-mlaa.html): arXiv:2612.10156, submitted to IEEE Transactions on Medical Imaging.
+- [A proof-of-concept simulation study of detector-scattered coincidences for attenuation map estimation in plastic scintillator PET](https://official-satyam-tiwari.github.io/papers/ds-coincidences.html): arXiv:2612.04326.
+
+## Main page
+
+- [Homepage](https://official-satyam-tiwari.github.io/): research interests, publications, conference talks, background, skills and contact.
