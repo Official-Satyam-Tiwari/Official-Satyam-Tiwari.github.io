@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BiblioAudit Online: Check BibTeX References for Fake or Wrong Citations | Free</title>
+<meta name="description" content="Free online BibTeX checker. Upload or paste a .bib file and verify every reference against Crossref, OpenAlex, Semantic Scholar, PubMed, DataCite, INSPIRE and more. Catches AI-hallucinated, fake and mistyped citations and gives a corrected .bib.">
+<meta name="keywords" content="BibTeX checker, check bib file, verify references, citation checker, fake references, hallucinated references, AI hallucinated citations, DOI checker, bibliography validator, Crossref, BiblioAudit">
+<meta name="author" content="Satyam Tiwari">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#2a7a6a">
+<link rel="canonical" href="https://official-satyam-tiwari.github.io/biblioaudit/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Satyam Tiwari">
+<meta property="og:title" content="BiblioAudit Online: check your .bib for fake or wrong references">
+<meta property="og:description" content="Verify every BibTeX entry against 12+ academic databases and download a corrected .bib. Free, in your browser.">
+<meta property="og:url" content="https://official-satyam-tiwari.github.io/biblioaudit/">
+<meta property="og:image" content="https://official-satyam-tiwari.github.io/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@SatyamTiwariJi">
+<meta name="twitter:creator" content="@SatyamTiwariJi">
+<meta name="twitter:title" content="BiblioAudit Online: check your .bib for fake or wrong references">
+<meta name="twitter:description" content="Verify every BibTeX entry against 12+ academic databases and download a corrected .bib. Free, in your browser.">
+<meta name="twitter:image" content="https://official-satyam-tiwari.github.io/assets/img/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://official-satyam-tiwari.github.io/biblioaudit/#app","name":"BiblioAudit","alternateName":["BibTeX reference checker","Online citation checker"],"url":"https://official-satyam-tiwari.github.io/biblioaudit/","description":"Free tool that checks every entry of a BibTeX (.bib) file against Crossref, OpenAlex, Semantic Scholar, PubMed, Europe PMC, DataCite, INSPIRE-HEP, Zenodo, HAL and DOAJ, flags fake, AI-hallucinated or mistyped references, and produces a corrected .bib.","applicationCategory":"ReferenceApplication","operatingSystem":"Any (web browser); command-line tool via pip install biblioaudit","browserRequirements":"Requires JavaScript and WebAssembly","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","softwareVersion":"2.2.3","featureList":["Checks titles, authors, year and journal of every BibTeX entry","Finds missing DOIs","Flags references that exist in no database","Corrected .bib download","CSV report"],"author":{"@type":"Person","@id":"https://official-satyam-tiwari.github.io/#person","name":"Satyam Tiwari","url":"https://official-satyam-tiwari.github.io/"},"sameAs":["https://github.com/Official-Satyam-Tiwari/Reference-Architect","https://pypi.org/project/biblioaudit/","https://doi.org/10.5281/zenodo.18155557"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Satyam Tiwari","item":"https://official-satyam-tiwari.github.io/"},{"@type":"ListItem","position":2,"name":"BiblioAudit","item":"https://official-satyam-tiwari.github.io/biblioaudit/"}]}]}</script>
+<link rel="icon" type="image/png" href="../assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<script>(()=>{let t;try{t=localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=t||'light'})()</script>
+<style>
+:root{--bg:#0a0a0b;--card:#111113;--line:#1f1f23;--text:#ededef;--muted:#8f8f98;--accent:#6ee7c8;--ok:#4ade80;--warn:#fbbf24;--err:#f87171;color-scheme:dark}
+[data-theme=light]{--bg:#fbf7f1;--card:#ffffff;--line:#ece4d8;--text:#1d1b22;--muted:#6b6672;--accent:#2a7a6a;--ok:#15803d;--warn:#b45309;--err:#b91c1c;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}
+a{color:var(--accent)}
+header{display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--line)}
+header h1{font-size:1.35rem;margin:0;letter-spacing:-.02em}
+header .sp{flex:1}
+.wrap{max-width:1100px;margin:0 auto;padding:22px}
+.intro{color:var(--muted);margin:0 0 16px;max-width:80ch}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:20px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.over{border-color:var(--accent);color:var(--text)}
+textarea{width:100%;min-height:150px;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:13px 'DM Mono',ui-monospace,monospace}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 14px}
+button.primary{background:var(--accent);color:var(--bg);border:0;font-weight:700;padding:11px 22px}
+button:disabled{opacity:.5;cursor:default}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+#status{color:var(--muted);font-size:.92rem}
+#status.err{color:var(--err)}
+progress{width:100%;height:8px;margin-top:10px;accent-color:var(--accent)}
+.summary{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 8px}
+.summary div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:.9rem}
+.summary b{font-size:1.2rem;display:block}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:6px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td.key{font-family:'DM Mono',monospace;word-break:break-all}
+.s-Verified{color:var(--ok);font-weight:700}.s-Needs{color:var(--warn);font-weight:700}.s-Not{color:var(--err);font-weight:700}
+td .iss{color:var(--muted);font-size:.8rem}
+.small{font-size:.82rem;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>BiblioAudit <span class="small">online BibTeX reference checker</span></h1>
+  <span class="sp"></span>
+  <a href="https://github.com/Official-Satyam-Tiwari/Reference-Architect" target="_blank" rel="noopener">GitHub ↗</a>
+  <a href="../">satyam.tiwari</a>
+  <button id="theme" type="button" aria-label="Toggle light or dark theme">◐</button>
+</header>
+<div class="wrap">
+  <p class="intro">Check every reference in a BibTeX file against Crossref, OpenAlex, Semantic Scholar, PubMed, Europe PMC, DataCite, INSPIRE-HEP, Zenodo, HAL and DOAJ. It catches fake or AI-hallucinated citations, wrong years, titles, authors and journals, finds missing DOIs, and gives you a corrected <code>.bib</code>. Your file is read in the browser; only each entry's title, authors and DOI are sent to those public databases to look it up.</p>
+
+  <div id="drop" class="drop" tabindex="0" role="button">Drop a <b>.bib</b> file here or click to choose, or paste BibTeX below</div>
+  <input id="file" type="file" accept=".bib,.bibtex,.txt" hidden>
+  <textarea id="bib" spellcheck="false" placeholder="@article{vaswani2017,
+  title   = {Attention Is All You Need},
+  author  = {Vaswani, Ashish and Shazeer, Noam},
+  journal = {Advances in Neural Information Processing Systems},
+  year    = {2017}
+}"></textarea>
+  <div class="bar">
+    <button id="run" class="primary" type="button" disabled>Check references</button>
+    <button id="sample" type="button">Load an example</button>
+    <span id="status">Loading Python… (first visit downloads about 25 MB, then it's cached)</span>
+  </div>
+  <progress id="prog" value="0" max="1" hidden></progress>
+
+  <div id="out" hidden>
+    <div class="summary" id="summary"></div>
+    <div class="bar">
+      <button id="dlbib" type="button">Download corrected .bib</button>
+      <button id="dlcsv" type="button">Download CSV report</button>
+    </div>
+    <table><thead><tr><th>Key</th><th>Status</th><th>Confidence</th><th>Found in</th><th>DOI / issues</th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+
+  <p class="small" style="margin-top:26px">Runs the <a href="https://pypi.org/project/biblioaudit/" target="_blank" rel="noopener">biblioaudit</a> Python package in your browser with <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a>. In the browser, arXiv's own API can't be queried (it does not allow web pages to call it), so arXiv papers are found through Crossref, OpenAlex and the other databases instead. Semantic Scholar sometimes refuses browser requests when it is busy, and NASA ADS needs a key and is skipped. Results otherwise match the command-line tool. For big bibliographies or every database, use the command line: <code>pip install biblioaudit</code>.</p>
+</div>
+<script src="https://cdn.jsdelivr.net/pyodide/v314.0.2/full/pyodide.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const status = (t, err) => { $('status').textContent = t; $('status').className = err ? 'err' : ''; };
+let py, web, ready = false;
+const SAMPLE = `@article{vaswani2017attention,
+  title   = {Attention Is All You Need},
+  author  = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki},
+  journal = {Advances in Neural Information Processing Systems},
+  year    = {2017}
+}
+
+@article{lecun2015deep,
+  title   = {Deep learning},
+  author  = {LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey},
+  journal = {Nature},
+  year    = {2014},
+  volume  = {521}
+}
+
+@article{smith2021quantum,
+  title   = {Quantum entanglement of neural attention in transformer language models},
+  author  = {Smith, John and Doe, Jane},
+  journal = {Journal of Imaginary Physics},
+  year    = {2021}
+}`;
+
+$('theme').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('theme', t) } catch (e) {}
+};
+
+async function boot() {
+  try {
+    py = await loadPyodide();
+    status('Loading packages…');
+    await py.loadPackage(['micropip', 'pandas', 'pyparsing']);
+    const micropip = py.pyimport('micropip');
+    await micropip.install(['bibtexparser<2', 'xmltodict']);
+    for (const f of ['utility.py', 'biblioaudit.py', 'web.py']) {
+      py.FS.writeFile('/home/pyodide/' + f, await (await fetch(f)).text());
+    }
+    web = py.pyimport('web');
+    ready = true;
+    $('run').disabled = false;
+    status('Ready. Add a .bib file and press Check references.');
+  } catch (e) {
+    status('Could not start Python: ' + e, true);
+  }
+}
+
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+
+function rowHtml(r) {
+  const cls = 's-' + r.status.split(' ')[0];
+  const doi = r.doi && r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.doi)}</a>` : esc(r.doi);
+  const iss = r.issues.map(i => `<div class="iss">${esc(i)}</div>`).join('');
+  return `<tr><td class="key">${esc(r.key)}</td><td class="${cls}">${esc(r.status)}</td><td>${r.confidence}%</td><td>${esc(r.source)}</td><td>${doi}${iss}</td></tr>`;
+}
+
+function summary(rows) {
+  const n = s => rows.filter(r => r.status === s).length;
+  $('summary').innerHTML = `<div><b>${rows.length}</b>references</div><div><b class="s-Verified">${n('Verified')}</b>verified</div><div><b class="s-Needs">${n('Needs attention')}</b>need attention</div><div><b class="s-Not">${n('Not found')}</b>not found</div>`;
+}
+
+async function run() {
+  const text = $('bib').value.trim();
+  if (!text) { status('Add a .bib file or paste BibTeX first', true); return; }
+  $('run').disabled = true;
+  $('out').hidden = true;
+  $('rows').innerHTML = '';
+  $('prog').hidden = false; $('prog').value = 0;
+  status('Checking references…');
+  const live = [];
+  const progress = (done, total, rowJson) => {
+    $('prog').max = total; $('prog').value = done;
+    live.push(JSON.parse(rowJson));
+    status(`Checked ${done} of ${total}…`);
+  };
+  try {
+    const rows = JSON.parse(await web.audit(text, progress));
+    $('rows').innerHTML = rows.map(rowHtml).join('');
+    summary(rows);
+    $('out').hidden = false;
+    status(`Done: ${rows.length} references checked.`);
+  } catch (e) {
+    const lines = String(e.message || e).trim().split('\n');
+    status('Error: ' + lines[lines.length - 1], true);
+  } finally {
+    $('run').disabled = false;
+    $('prog').hidden = true;
+  }
+}
+
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click();
+}
+
+async function readFile(f) { $('bib').value = await f.text(); status(`Loaded ${f.name}. Press Check references.`); }
+$('drop').onclick = () => $('file').click();
+$('drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') $('file').click(); };
+$('file').onchange = e => e.target.files[0] && readFile(e.target.files[0]);
+['dragover', 'dragenter'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+$('drop').addEventListener('drop', e => e.dataTransfer.files[0] && readFile(e.dataTransfer.files[0]));
+$('sample').onclick = () => { $('bib').value = SAMPLE; status(ready ? 'Example loaded. Press Check references.' : 'Example loaded; still loading Python…'); };
+$('run').onclick = run;
+$('dlbib').onclick = () => download('corrected.bib', web.fixed_bib(), 'text/plain');
+$('dlcsv').onclick = () => download('biblioaudit_report.csv', web.csv_report(), 'text/csv');
+boot();
+</script>
+</body>
+</html>
