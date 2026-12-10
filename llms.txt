@@ -11,6 +11,10 @@
 - [DS-MLAA: Resolving Crosstalk and Scale Ambiguity in Joint Activity-Attenuation PET Reconstruction](https://official-satyam-tiwari.github.io/papers/ds-mlaa.html): arXiv:2612.10156, submitted to IEEE Transactions on Medical Imaging.
 - [A proof-of-concept simulation study of detector-scattered coincidences for attenuation map estimation in plastic scintillator PET](https://official-satyam-tiwari.github.io/papers/ds-coincidences.html): arXiv:2612.04326.
 
+## Software
+
+- [ROOT Viewer online](https://official-satyam-tiwari.github.io/root-viewer/): open CERN ROOT files in the browser (TTree, RNTuple, TH1, TH2; cuts, stat box). Also `pip install root-viewer` (desktop app, Windows/macOS/Linux). Source: https://github.com/Official-Satyam-Tiwari/ROOT-Viewer
+
 ## Main page
 
 - [Homepage](https://official-satyam-tiwari.github.io/): research interests, publications, conference talks, background, skills and contact.

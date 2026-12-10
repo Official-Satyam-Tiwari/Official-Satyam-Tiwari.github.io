@@ -3,10 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ROOT Viewer online | Satyam Tiwari</title>
-<meta name="description" content="Open CERN ROOT files in your browser: plot TTree and RNTuple branches, stored TH1/TH2 histograms, cuts and stat boxes. Files stay on your computer.">
+<title>ROOT Viewer Online: Open CERN ROOT Files in Your Browser | Free, No Install</title>
+<meta name="description" content="Free online ROOT file viewer. Open .root files in your browser and plot TTree and RNTuple branches, TH1/TH2 histograms, cuts and stat boxes. No ROOT install, no upload: files stay on your computer.">
+<meta name="keywords" content="ROOT viewer, ROOT file viewer, online ROOT viewer, open .root file, CERN ROOT, TTree viewer, RNTuple, TH1, TH2, histogram, uproot, particle physics">
 <meta name="author" content="Satyam Tiwari">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#2a7a6a">
 <link rel="canonical" href="https://official-satyam-tiwari.github.io/root-viewer/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Satyam Tiwari">
+<meta property="og:title" content="ROOT Viewer Online: open CERN ROOT files in your browser">
+<meta property="og:description" content="Plot TTree/RNTuple branches and TH1/TH2 histograms from .root files. Free, no install, nothing uploaded.">
+<meta property="og:url" content="https://official-satyam-tiwari.github.io/root-viewer/">
+<meta property="og:image" content="https://official-satyam-tiwari.github.io/assets/img/root-viewer.png">
+<meta property="og:image:width" content="1500">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="ROOT Viewer showing an energy histogram with a ROOT-style stat box">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@SatyamTiwariJi">
+<meta name="twitter:creator" content="@SatyamTiwariJi">
+<meta name="twitter:title" content="ROOT Viewer Online: open CERN ROOT files in your browser">
+<meta name="twitter:description" content="Plot TTree/RNTuple branches and TH1/TH2 histograms from .root files. Free, no install, nothing uploaded.">
+<meta name="twitter:image" content="https://official-satyam-tiwari.github.io/assets/img/root-viewer.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://official-satyam-tiwari.github.io/root-viewer/#app","name":"ROOT Viewer","alternateName":["ROOT file viewer","Online ROOT viewer"],"url":"https://official-satyam-tiwari.github.io/root-viewer/","description":"Free viewer for CERN ROOT files that runs in the browser: plot TTree and RNTuple branches and stored TH1/TH2 histograms with cuts, ranges and ROOT-style statistics. Files are processed locally and never uploaded.","applicationCategory":"ScientificApplication","operatingSystem":"Any (web browser); desktop app for Windows, macOS, Linux via pip install root-viewer","browserRequirements":"Requires JavaScript and WebAssembly","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","softwareVersion":"1.1.1","screenshot":"https://official-satyam-tiwari.github.io/assets/img/root-viewer.png","featureList":["Open .root files without installing ROOT","TTree and RNTuple branches, including variable-length vectors","Stored TH1 and TH2 histograms","1D/2D histograms and scatter plots","Cuts, axis ranges, log scales","ROOT-style stat box","Export PNG and CSV"],"author":{"@type":"Person","@id":"https://official-satyam-tiwari.github.io/#person","name":"Satyam Tiwari","url":"https://official-satyam-tiwari.github.io/"},"sameAs":["https://github.com/Official-Satyam-Tiwari/ROOT-Viewer","https://pypi.org/project/root-viewer/","https://doi.org/10.5281/zenodo.19886724"]},{"@type":"SoftwareSourceCode","name":"ROOT Viewer source code","codeRepository":"https://github.com/Official-Satyam-Tiwari/ROOT-Viewer","programmingLanguage":"Python","author":{"@id":"https://official-satyam-tiwari.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Satyam Tiwari","item":"https://official-satyam-tiwari.github.io/"},{"@type":"ListItem","position":2,"name":"ROOT Viewer","item":"https://official-satyam-tiwari.github.io/root-viewer/"}]}]}</script>
 <link rel="icon" type="image/png" href="../assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,7 +67,7 @@ button:disabled{opacity:.5;cursor:default}
 </head>
 <body>
 <header>
-  <h1>ROOT Viewer <span class="small">online</span></h1>
+  <h1>ROOT Viewer <span class="small">online ROOT file viewer</span></h1>
   <span class="sp"></span>
   <a href="https://github.com/Official-Satyam-Tiwari/ROOT-Viewer" target="_blank" rel="noopener">GitHub ↗</a>
   <a href="../">satyam.tiwari</a>
@@ -96,7 +115,11 @@ button:disabled{opacity:.5;cursor:default}
     </div>
     <button id="plot" class="primary" type="button" disabled>Plot</button>
   </div>
-  <p class="small" style="margin-top:18px">Runs Python (<a href="https://github.com/scikit-hep/uproot5" target="_blank" rel="noopener">uproot</a>, matplotlib) in your browser with <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a>. For big files use the desktop app: <code>pip install root-viewer</code>.</p>
+  <section class="small" style="margin-top:18px" aria-label="About this tool">
+    <h2 style="font-size:.95rem;margin:0 0 4px;color:var(--text)">Open .root files online</h2>
+    <p style="margin:0 0 8px">A free viewer for CERN ROOT files. Pick a TTree, RNTuple or stored TH1/TH2 histogram, choose branches, add a cut, and get a 1D/2D histogram or scatter plot with a ROOT-style stat box. Vector branches are flattened. No ROOT installation and no upload.</p>
+  </section>
+  <p class="small" style="margin-top:8px">Runs Python (<a href="https://github.com/scikit-hep/uproot5" target="_blank" rel="noopener">uproot</a>, matplotlib) in your browser with <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a>. For big files use the desktop app: <code>pip install root-viewer</code>.</p>
 </aside>
 <main>
   <div id="status">Loading Python… (first visit downloads about 30 MB, then it's cached)</div>
