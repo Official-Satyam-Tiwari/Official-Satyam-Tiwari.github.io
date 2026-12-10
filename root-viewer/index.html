@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROOT Viewer online | Satyam Tiwari</title>
+<meta name="description" content="Open CERN ROOT files in your browser: plot TTree and RNTuple branches, stored TH1/TH2 histograms, cuts and stat boxes. Files stay on your computer.">
+<meta name="author" content="Satyam Tiwari">
+<link rel="canonical" href="https://official-satyam-tiwari.github.io/root-viewer/">
+<link rel="icon" type="image/png" href="../assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<script>(()=>{let t;try{t=localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=t||'light'})()</script>
+<style>
+:root{--bg:#0a0a0b;--card:#111113;--line:#1f1f23;--text:#ededef;--muted:#8f8f98;--accent:#6ee7c8;--err:#f87171;color-scheme:dark}
+[data-theme=light]{--bg:#fbf7f1;--card:#ffffff;--line:#ece4d8;--text:#1d1b22;--muted:#6b6672;--accent:#2a7a6a;--err:#b91c1c;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+a{color:var(--accent)}
+header{display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--line)}
+header h1{font-size:1.35rem;margin:0;letter-spacing:-.02em}
+header .sp{flex:1}
+header a,header button{font-size:.9rem}
+.app{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 58px)}
+aside{border-right:1px solid var(--line);padding:18px;overflow-y:auto;max-height:calc(100vh - 58px)}
+main{padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+label{display:block;font-weight:700;font-size:.85rem;margin:12px 0 4px}
+select,input[type=text],input[type=number]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--text);font:inherit}
+.row{display:flex;gap:6px}.row>*{flex:1}
+.checks{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:.9rem}
+.checks label{display:inline;font-weight:400;margin:0}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 12px}
+button.primary{background:var(--accent);color:var(--bg);border:0;font-weight:700;width:100%;padding:11px;margin-top:14px}
+button:disabled{opacity:.5;cursor:default}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.over{border-color:var(--accent);color:var(--text)}
+#status{font-size:.9rem;color:var(--muted);min-height:1.4em}
+#status.err{color:var(--err)}
+.plot{flex:1;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);border-radius:12px;min-height:420px;padding:8px}
+.plot img{max-width:100%;max-height:calc(100vh - 170px)}
+.plot .hint{color:#6b6672;text-align:center;padding:20px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.small{font-size:.8rem;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:800px){.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);max-height:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ROOT Viewer <span class="small">online</span></h1>
+  <span class="sp"></span>
+  <a href="https://github.com/Official-Satyam-Tiwari/ROOT-Viewer" target="_blank" rel="noopener">GitHub ↗</a>
+  <a href="../">satyam.tiwari</a>
+  <button id="theme" type="button" aria-label="Toggle light or dark theme">◐</button>
+</header>
+<div class="app">
+<aside>
+  <div id="drop" class="drop" tabindex="0" role="button">Drop a <b>.root</b> file here<br>or click to choose<br><span class="small">It stays on your computer.</span></div>
+  <input id="file" type="file" accept=".root" hidden>
+  <div id="fname" class="small" style="margin-top:6px"></div>
+
+  <div id="objbox" hidden>
+    <label for="obj">Tree / Histogram</label>
+    <select id="obj"></select>
+    <div id="entries" class="small"></div>
+  </div>
+
+  <div id="treebox" hidden>
+    <label for="mode">Plot type</label>
+    <select id="mode"><option>1D Hist</option><option>2D Hist</option><option>Scatter</option></select>
+    <label for="x">X branch</label><select id="x"></select>
+    <div id="ybox"><label for="y">Y branch</label><select id="y"></select></div>
+    <label for="cut">Cut (optional)</label>
+    <input id="cut" type="text" placeholder="(energy > 200) &amp; (nhits == 2)">
+    <label for="limit">Entry limit (empty = all)</label>
+    <input id="limit" type="number" min="0" placeholder="all">
+    <label>X: bins / min / max</label>
+    <div class="row"><input id="xbins" type="number" value="100" min="1"><input id="xmin" type="text" placeholder="min"><input id="xmax" type="text" placeholder="max"></div>
+    <div id="ybins_box"><label>Y: bins / min / max</label>
+    <div class="row"><input id="ybins" type="number" value="100" min="1"><input id="ymin" type="text" placeholder="min"><input id="ymax" type="text" placeholder="max"></div></div>
+  </div>
+
+  <div id="stylebox" hidden>
+    <div id="colorbox"><label for="color">Color</label>
+      <select id="color"><option>Blue</option><option>Red</option><option>Green</option><option>Orange</option><option>Purple</option><option>Black</option></select></div>
+    <div id="cmapbox"><label for="cmap">Color map</label>
+      <select id="cmap"><option>viridis</option><option>plasma</option><option>inferno</option><option>magma</option><option>cividis</option><option>jet</option><option>Greys</option></select></div>
+    <div class="checks">
+      <label><input type="checkbox" id="logx"> Log X</label>
+      <label><input type="checkbox" id="logy"> Log Y</label>
+      <label><input type="checkbox" id="logz"> Log Z</label>
+      <label><input type="checkbox" id="stats" checked> Stats</label>
+      <label><input type="checkbox" id="errors"> Errors</label>
+      <label><input type="checkbox" id="norm"> Norm</label>
+    </div>
+    <button id="plot" class="primary" type="button" disabled>Plot</button>
+  </div>
+  <p class="small" style="margin-top:18px">Runs Python (<a href="https://github.com/scikit-hep/uproot5" target="_blank" rel="noopener">uproot</a>, matplotlib) in your browser with <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a>. For big files use the desktop app: <code>pip install root-viewer</code>.</p>
+</aside>
+<main>
+  <div id="status">Loading Python… (first visit downloads about 30 MB, then it's cached)</div>
+  <div class="plot" id="plotarea"><div class="hint">Open a ROOT file to start</div></div>
+  <div class="actions">
+    <button id="png" type="button" disabled>Download PNG</button>
+    <button id="csv" type="button" disabled>Download histogram CSV</button>
+  </div>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/pyodide/v314.0.2/full/pyodide.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const status = (t, err) => { $('status').textContent = t; $('status').className = err ? 'err' : ''; };
+let py, web, kinds = {}, pngData = null, ready = false, pendingFile = null;
+
+$('theme').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('theme', t) } catch (e) {}
+};
+
+async function boot() {
+  try {
+    py = await loadPyodide();
+    status('Loading uproot and matplotlib…');
+    await py.loadPackage(['numpy', 'matplotlib', 'awkward-cpp', 'micropip', 'lz4', 'xxhash', 'zstandard', 'fsspec', 'packaging']);
+    const micropip = py.pyimport('micropip');
+    // awkward must match the awkward-cpp build shipped with this Pyodide version.
+    await micropip.install(['awkward==2.9.0', 'uproot']);
+    for (const f of ['core.py', 'web.py']) {
+      const src = await (await fetch(f)).text();
+      py.FS.writeFile('/home/pyodide/' + f, src);
+    }
+    web = py.pyimport('web');
+    ready = true;
+    status('Ready. Open a ROOT file.');
+    if (pendingFile) openFile(pendingFile);
+  } catch (e) {
+    status('Could not start Python: ' + e, true);
+  }
+}
+
+function fill(sel, items) {
+  sel.innerHTML = '';
+  for (const it of items) { const o = document.createElement("option"); o.textContent = o.value = it; sel.appendChild(o); }
+}
+
+async function openFile(file) {
+  $('fname').textContent = file.name + ' (' + (file.size / 1e6).toFixed(1) + ' MB)';
+  if (!ready) { pendingFile = file; status('File queued, still loading Python…'); return; }
+  status('Reading ' + file.name + '…');
+  try {
+    py.FS.writeFile('/tmp/input.root', new Uint8Array(await file.arrayBuffer()));
+    const objs = web.objects().toJs();
+    kinds = {};
+    const labels = objs.map(([n, k]) => { const l = k === 'tree' ? n : `${n}  [${k}]`; kinds[l] = [n, k]; return l; });
+    if (!labels.length) { status('No trees or histograms found in this file', true); return; }
+    fill($('obj'), labels);
+    $('objbox').hidden = false;
+    await selectObject();
+  } catch (e) {
+    status('Could not read file: ' + pyError(e), true);
+  }
+}
+
+async function selectObject() {
+  const [name, kind] = kinds[$('obj').value];
+  $('stylebox').hidden = false;
+  $('entries').textContent = '';
+  if (kind === 'tree') {
+    const [br, n] = web.branches(name).toJs();
+    $('entries').textContent = `${n.toLocaleString()} entries, ${br.length} numeric branches`;
+    fill($('x'), br); fill($('y'), br);
+    if (br.length > 1) $('y').selectedIndex = 1;
+    $('treebox').hidden = false;
+    updateControls();
+    status(br.length ? 'Choose branches and press Plot' : 'This tree has no numeric branches', !br.length);
+    $('plot').disabled = !br.length;
+  } else {
+    $('treebox').hidden = true;
+    updateControls();
+    $('plot').disabled = false;
+    await doPlot();
+  }
+}
+
+function updateControls() {
+  const [, kind] = kinds[$('obj').value] || [];
+  const mode = $('mode').value, tree = kind === 'tree';
+  const twoD = (tree && mode !== '1D Hist') || kind === 'TH2';
+  const cmap = (tree && mode === '2D Hist') || kind === 'TH2';
+  $('ybox').hidden = !(tree && mode !== '1D Hist');
+  $('ybins_box').hidden = !(tree && mode === '2D Hist');
+  $('cmapbox').hidden = !cmap; $('colorbox').hidden = cmap;
+  $('logz').parentElement.hidden = !cmap;
+  $('errors').parentElement.hidden = $('norm').parentElement.hidden = !(tree && mode === '1D Hist');
+  $('logx').parentElement.hidden = kind === 'TH1' || kind === 'TH2';
+  $('stats').parentElement.hidden = tree && mode === 'Scatter';
+  void twoD;
+}
+
+const num = id => { const v = $(id).value.trim(); if (!v) return null; const x = Number(v); if (!isFinite(x)) throw new Error(`"${v}" is not a number`); return x; };
+
+async function doPlot() {
+  const [name, kind] = kinds[$('obj').value];
+  let o;
+  try {
+    o = { name, kind, mode: $('mode').value, x: $('x').value, y: $('y').value, cut: $('cut').value.trim(),
+      limit: num('limit') ? Math.floor(num('limit')) : 0,
+      xbins: Math.max(1, Math.floor(num('xbins') || 100)), ybins: Math.max(1, Math.floor(num('ybins') || 100)),
+      xmin: num('xmin'), xmax: num('xmax'), ymin: num('ymin'), ymax: num('ymax'),
+      color: $('color').value, cmap: $('cmap').value,
+      logx: $('logx').checked, logy: $('logy').checked, logz: $('logz').checked,
+      stats: $('stats').checked, errors: $('errors').checked, norm: $('norm').checked };
+  } catch (e) { status(e.message, true); return; }
+  $('plot').disabled = true;
+  status('Plotting…');
+  await new Promise(r => setTimeout(r, 20));   // let the status paint before Python blocks
+  try {
+    const [png, msg] = web.plot(JSON.stringify(o)).toJs();
+    pngData = png;
+    $('plotarea').innerHTML = `<img alt="Plot of ${name}" src="data:image/png;base64,${png}">`;
+    $('png').disabled = false;
+    $('csv').disabled = !web.csv();
+    status(msg);
+  } catch (e) {
+    status('Error: ' + pyError(e), true);
+    $('csv').disabled = true;
+  } finally {
+    $('plot').disabled = false;
+  }
+}
+
+function pyError(e) {
+  const lines = String(e.message || e).trim().split('\n');
+  return lines[lines.length - 1];
+}
+
+function download(name, href) { const a = document.createElement('a'); a.href = href; a.download = name; a.click(); }
+
+$('drop').onclick = () => $('file').click();
+$('drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') $('file').click(); };
+$('file').onchange = e => e.target.files[0] && openFile(e.target.files[0]);
+['dragover', 'dragenter'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+$('drop').addEventListener('drop', e => e.dataTransfer.files[0] && openFile(e.dataTransfer.files[0]));
+$('obj').onchange = selectObject;
+$('mode').onchange = updateControls;
+$('plot').onclick = doPlot;
+$('cut').onkeydown = e => { if (e.key === 'Enter') doPlot(); };
+$('png').onclick = () => pngData && download('plot.png', 'data:image/png;base64,' + pngData);
+$('csv').onclick = () => { const t = web.csv(); if (t) download('histogram.csv', URL.createObjectURL(new Blob([t], { type: 'text/csv' }))); };
+boot();
+</script>
+</body>
+</html>
