@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ROOT Viewer Online: Open CERN ROOT Files in Your Browser | Free, No Install</title>
+<title>ROOT Viewer Online: Open CERN ROOT Files in Your Browser</title>
 <meta name="description" content="Free online ROOT file viewer: open .root files in your browser and plot TTree, RNTuple and TH1/TH2 histograms with cuts and stat boxes. No install, no upload.">
 <meta name="keywords" content="ROOT viewer, ROOT file viewer, online ROOT viewer, open .root file, CERN ROOT, TTree viewer, RNTuple, TH1, TH2, histogram, uproot, particle physics">
 <meta name="author" content="Satyam Tiwari">
@@ -27,6 +27,8 @@
 <meta name="twitter:image" content="https://official-satyam-tiwari.github.io/assets/img/root-viewer.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://official-satyam-tiwari.github.io/root-viewer/#app","name":"ROOT Viewer","alternateName":["ROOT file viewer","Online ROOT viewer"],"url":"https://official-satyam-tiwari.github.io/root-viewer/","description":"Free viewer for CERN ROOT files that runs in the browser: plot TTree and RNTuple branches and stored TH1/TH2 histograms with cuts, ranges and ROOT-style statistics. Files are processed locally and never uploaded.","applicationCategory":"ScientificApplication","operatingSystem":"Any (web browser); desktop app for Windows, macOS, Linux via pip install root-viewer","browserRequirements":"Requires JavaScript and WebAssembly","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","softwareVersion":"1.1.1","screenshot":"https://official-satyam-tiwari.github.io/assets/img/root-viewer.png","featureList":["Open .root files without installing ROOT","TTree and RNTuple branches, including variable-length vectors","Stored TH1 and TH2 histograms","1D/2D histograms and scatter plots","Cuts, axis ranges, log scales","ROOT-style stat box","Export PNG and CSV"],"author":{"@type":"Person","@id":"https://official-satyam-tiwari.github.io/#person","name":"Satyam Tiwari","url":"https://official-satyam-tiwari.github.io/"},"sameAs":["https://github.com/Official-Satyam-Tiwari/ROOT-Viewer","https://pypi.org/project/root-viewer/","https://doi.org/10.5281/zenodo.19886724"]},{"@type":"SoftwareSourceCode","name":"ROOT Viewer source code","codeRepository":"https://github.com/Official-Satyam-Tiwari/ROOT-Viewer","programmingLanguage":"Python","author":{"@id":"https://official-satyam-tiwari.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Satyam Tiwari","item":"https://official-satyam-tiwari.github.io/"},{"@type":"ListItem","position":2,"name":"ROOT Viewer","item":"https://official-satyam-tiwari.github.io/root-viewer/"}]}]}</script>
 <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preload" as="script" href="https://cdn.jsdelivr.net/pyodide/v314.0.2/full/pyodide.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400&display=swap"></noscript>
@@ -130,7 +132,6 @@ button:disabled{opacity:.5;cursor:default}
   </div>
 </main>
 </div>
-<script src="https://cdn.jsdelivr.net/pyodide/v314.0.2/full/pyodide.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const status = (t, err) => { $('status').textContent = t; $('status').className = err ? 'err' : ''; };
@@ -142,18 +143,18 @@ $('theme').onclick = () => {
   try { localStorage.setItem('theme', t) } catch (e) {}
 };
 
+const loadScript = src => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad(new Error('could not load ' + src)); document.head.appendChild(s); });
 async function boot() {
   try {
+    const srcs = Promise.all(['core.py', 'web.py'].map(async f => [f, await (await fetch(f)).text()]));
+    await loadScript('https://cdn.jsdelivr.net/pyodide/v314.0.2/full/pyodide.js');
     py = await loadPyodide();
     status('Loading uproot and matplotlib…');
     await py.loadPackage(['numpy', 'matplotlib', 'awkward-cpp', 'micropip', 'lz4', 'xxhash', 'zstandard', 'fsspec', 'packaging']);
     const micropip = py.pyimport('micropip');
     // awkward must match the awkward-cpp build shipped with this Pyodide version.
     await micropip.install(['awkward==2.9.0', 'uproot']);
-    for (const f of ['core.py', 'web.py']) {
-      const src = await (await fetch(f)).text();
-      py.FS.writeFile('/home/pyodide/' + f, src);
-    }
+    for (const [f, src] of await srcs) py.FS.writeFile('/home/pyodide/' + f, src);
     web = py.pyimport('web');
     ready = true;
     status('Ready. Open a ROOT file.');
