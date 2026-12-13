@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy | PhoneBeam</title>
+<meta name="description" content="PhoneBeam privacy policy: no accounts, no tracking, no stored files. Files are end-to-end encrypted in your browser and sent device to device.">
+<link rel="canonical" href="https://official-satyam-tiwari.github.io/phonebeam/privacy/">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<meta name="theme-color" content="#2a7a6a">
+<script>(()=>{let t;try{t=localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=t||'light'})()</script>
+<style>
+:root{--bg:#0a0a0b;--card:#111113;--line:#1f1f23;--text:#ededef;--muted:#8f8f98;--accent:#6ee7c8;color-scheme:dark}
+[data-theme=light]{--bg:#fbf7f1;--card:#ffffff;--line:#ece4d8;--text:#1d1b22;--muted:#6b6672;--accent:#2a7a6a;color-scheme:light}
+body{margin:0;font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.6}
+main{max-width:680px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:28px;margin:0 0 4px}
+h2{font-size:19px;margin:28px 0 6px}
+a{color:var(--accent)}
+.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">← PhoneBeam</a></p>
+<h1>Privacy Policy</h1>
+<p class="muted">PhoneBeam by Satyam Tiwari · Last updated 13 December 2026</p>
+
+<p><b>Short version:</b> PhoneBeam has no accounts, no analytics, no ads and no servers of its own. Your files and messages are encrypted on your device and sent straight to the other device. No one else can read them, including the developer.</p>
+
+<h2>What PhoneBeam collects</h2>
+<p>Nothing. The app has no sign-up, sets no tracking cookies, runs no analytics, and doesn't store your files, messages, screen or camera streams anywhere. The only thing kept on your device is your light/dark theme choice, in your browser's local storage.</p>
+
+<h2>How your data moves</h2>
+<ul>
+  <li><b>Encryption:</b> when you open a beam, your browser creates a random 256-bit AES-GCM key. The key travels only inside the QR code / link, after the <code>#</code> sign, and browsers never send that part to any server. Every file, chunk and message is encrypted with this key before it leaves your device.</li>
+  <li><b>Finding the other device:</b> the two devices exchange connection details (network addresses needed to connect) through the free PeerJS signalling service (0.peerjs.com), and STUN servers run by Google and Cloudflare. These services see IP addresses, as any internet connection does. They never see the key or your content.</li>
+  <li><b>Direct transfer:</b> files then travel device to device over WebRTC.</li>
+  <li><b>Backup relay:</b> if no direct connection is possible, encrypted chunks pass through Piping Server (ppng.io), a public relay that streams data through without storing it. It only ever handles ciphertext.</li>
+  <li><b>Screen and camera sharing:</b> these use WebRTC's built-in encryption (DTLS-SRTP). The two devices confirm each other's encryption fingerprints over the AES-encrypted channel. The app only uses your camera or screen when you press Share, and stops when you press Stop.</li>
+</ul>
+
+<h2>Permissions</h2>
+<p><b>Camera:</b> only for scanning a QR code or sharing your camera, when you ask. <b>Screen capture:</b> only when you press Share screen. <b>Files:</b> only the files you pick, drop, paste or share to the app.</p>
+
+<h2>Third-party services</h2>
+<p>The page loads its fonts from Google Fonts and its code libraries (PeerJS, a QR code generator and reader) from unpkg.com. These providers can see that your browser requested the files. The services above have their own privacy policies.</p>
+
+<h2>Children</h2>
+<p>PhoneBeam collects no personal information from anyone, including children.</p>
+
+<h2>Changes and contact</h2>
+<p>If this policy changes, this page will be updated with a new date. Questions: contact Satyam Tiwari via <a href="https://official-satyam-tiwari.github.io/">official-satyam-tiwari.github.io</a>, or open an issue at <a href="https://github.com/Official-Satyam-Tiwari/file-share">github.com/Official-Satyam-Tiwari/file-share</a>.</p>
+</main>
+</body>
+</html>
