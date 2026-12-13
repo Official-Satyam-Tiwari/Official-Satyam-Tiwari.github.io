@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PhoneBeam: Send Files from PC to Phone (iPhone &amp; Android), Encrypted, No App</title>
+<meta name="description" content="Send files, photos, PDFs and text from your PC or laptop to your iPhone or Android phone, and back. Scan a QR code, no app, no upload, no account. End-to-end encrypted, free.">
+<meta name="keywords" content="send files from pc to phone, transfer files laptop to iphone, pc to android file transfer, share files between computer and phone, send photos from phone to pc, file transfer without app, qr code file transfer, encrypted file sharing, airdrop for windows, airdrop alternative, PhoneBeam">
+<meta name="author" content="Satyam Tiwari">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#2a7a6a">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://official-satyam-tiwari.github.io/phonebeam/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PhoneBeam">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Satyam Tiwari">
+<meta property="og:title" content="PhoneBeam: send files from PC to phone, encrypted, no app">
+<meta property="og:description" content="Scan a QR code and beam files, photos and text between your computer and iPhone or Android. End-to-end encrypted, nothing uploaded.">
+<meta property="og:url" content="https://official-satyam-tiwari.github.io/phonebeam/">
+<meta property="og:image" content="https://official-satyam-tiwari.github.io/assets/img/og-phonebeam.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PhoneBeam: send files from PC to phone, encrypted, no app">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@SatyamTiwariJi">
+<meta name="twitter:creator" content="@SatyamTiwariJi">
+<meta name="twitter:title" content="PhoneBeam: send files from PC to phone, encrypted, no app">
+<meta name="twitter:description" content="Scan a QR code and beam files, photos and text between your computer and iPhone or Android. End-to-end encrypted, nothing uploaded.">
+<meta name="twitter:image" content="https://official-satyam-tiwari.github.io/assets/img/og-phonebeam.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://official-satyam-tiwari.github.io/phonebeam/#app","name":"PhoneBeam","alternateName":["Beam","PC to phone file transfer","Encrypted file sharing"],"url":"https://official-satyam-tiwari.github.io/phonebeam/","description":"Free web app to send files, photos and text between a PC or laptop and an iPhone or Android phone by scanning a QR code. End-to-end encrypted with AES-GCM, peer to peer over WebRTC, no app install, no upload, no account.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser): Windows, macOS, Linux, iOS, Android","browserRequirements":"Requires JavaScript and WebRTC","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://official-satyam-tiwari.github.io/assets/img/og-phonebeam.png","featureList":["Send files from PC to phone and phone to PC","Works on iPhone Safari and Android Chrome","End-to-end encryption (AES-256-GCM)","QR code pairing with built-in scanner","Previews for images, video, audio, PDF and text","Send text and links","Several devices in one room","Resume interrupted transfers","Download all as ZIP","Installable app with share-sheet support"],"author":{"@type":"Person","@id":"https://official-satyam-tiwari.github.io/#person","name":"Satyam Tiwari","url":"https://official-satyam-tiwari.github.io/"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I send files from my PC to my iPhone without an app?","acceptedAnswer":{"@type":"Answer","text":"Open PhoneBeam on your PC and click Open a beam. Scan the QR code with your iPhone camera. Both devices connect, and you can pick or drop files on either side; the other side gets them with Preview, Save and Save to Photos buttons."}},{"@type":"Question","name":"Is PhoneBeam secure?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every file is encrypted in your browser with a random 256-bit AES-GCM key that lives only in the QR code link, after the # sign, which browsers never send to a server. Files travel device to device and nothing is stored."}},{"@type":"Question","name":"Does it work from Android to Windows, or phone to laptop?","acceptedAnswer":{"@type":"Answer","text":"Yes. PhoneBeam works in any modern browser on Windows, Mac, Linux, iPhone, iPad and Android, in both directions. Several devices can join the same beam."}},{"@type":"Question","name":"Is there a file size limit?","acceptedAnswer":{"@type":"Answer","text":"No fixed limit: files go straight between the devices. Very large files are limited by the receiving device's memory. If a transfer is interrupted it resumes where it stopped."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Satyam Tiwari","item":"https://official-satyam-tiwari.github.io/"},{"@type":"ListItem","position":2,"name":"PhoneBeam","item":"https://official-satyam-tiwari.github.io/phonebeam/"}]}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400&display=swap"></noscript>
+<script>(()=>{let t;try{t=localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=t||'light'})()</script>
+<style>
+:root{--bg:#0a0a0b;--card:#111113;--line:#1f1f23;--text:#ededef;--muted:#8f8f98;--accent:#6ee7c8;--ok:#4ade80;--err:#f87171;color-scheme:dark}
+[data-theme=light]{--bg:#fbf7f1;--card:#ffffff;--line:#ece4d8;--text:#1d1b22;--muted:#6b6672;--accent:#2a7a6a;--ok:#15803d;--err:#b91c1c;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}
+main{max-width:620px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:28px;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+.sub{color:var(--muted);margin:6px 0 22px}
+#theme{background:none;border:1px solid var(--line);color:var(--text);border-radius:8px;width:38px;height:38px;font-size:18px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+.btn{display:inline-block;background:var(--accent);color:var(--bg);border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.ghost{background:none;color:var(--accent);border:1px solid var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#qr{display:flex;justify-content:center;margin:6px 0 14px}
+#qr svg{width:220px;height:220px;background:#fff;border-radius:10px;padding:8px}
+.link{font-family:'DM Mono',monospace;font-size:12px;word-break:break-all;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.status{display:flex;align-items:center;gap:8px;font-weight:500}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.dot.wait{background:#f59e0b;animation:pulse 1.2s infinite}
+.dot.on{background:var(--ok)}
+.dot.off{background:var(--err)}
+@keyframes pulse{50%{opacity:.3}}
+.emoji{font-size:26px;letter-spacing:6px}
+.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
+.drop.hover{border-color:var(--accent);color:var(--accent)}
+.drop input{display:none}
+ul.files{list-style:none;padding:0;margin:14px 0 0}
+ul.files li{border-top:1px solid var(--line);padding:10px 0}
+ul.files .name{display:flex;justify-content:space-between;gap:10px}
+ul.files .name b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+ul.files small{color:var(--muted);white-space:nowrap}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s}
+ul.files a{color:var(--accent);font-weight:700}
+.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+.err{color:var(--err);font-size:14px;margin:8px 0 0;min-height:0}
+.camwrap{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:1;max-width:360px;margin:0 auto}
+.camwrap video{width:100%;height:100%;object-fit:cover;display:block}
+.frame{position:absolute;inset:18%;border:3px solid var(--accent);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.drop span{font-size:13px}
+.msgrow{display:flex;gap:8px;margin-top:12px;align-items:stretch}
+.msgrow textarea{flex:1;resize:vertical;min-height:44px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:16px}
+ul.files li{display:flex;gap:12px;align-items:flex-start}
+ul.files .main{flex:1;min-width:0}
+.thumb{width:44px;height:44px;flex:none;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+li.fin .bar,li.txt .bar{display:none}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.acts:empty{display:none}
+.mini{font:inherit;font-size:13px;font-weight:500;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:5px 11px;cursor:pointer}
+.mini.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}
+li.txt .body{white-space:pre-wrap;word-break:break-word;margin-top:2px}
+li.txt .body a{color:var(--accent)}
+.who{color:var(--muted)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:14px;width:min(960px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.mhead b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+#mbody{overflow:auto;display:flex;justify-content:center;align-items:center;min-height:120px}
+#mbody img,#mbody video{max-width:100%;max-height:80vh;display:block}
+#mbody audio{width:90%;margin:30px 0}
+#mbody iframe{width:100%;height:80vh;border:0;background:#fff}
+#mbody pre{margin:0;padding:14px;width:100%;font:12px/1.5 'DM Mono',monospace;white-space:pre-wrap;word-break:break-word;align-self:stretch}
+#mbody p{padding:30px}
+details{color:var(--muted);font-size:14px}
+summary{cursor:pointer;color:var(--text)}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
+.brand img{border-radius:9px}
+.home{margin-left:auto;color:var(--muted);text-decoration:none;font-size:14px}
+.pals{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pals:empty{display:none}
+.pal{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--bg)}
+.pal.gone{opacity:.5}
+.notice{border-color:var(--accent);color:var(--accent);font-weight:500}
+.seo h2{font-size:19px;margin:18px 0 8px}
+.seo h2:first-child{margin-top:0}
+.seo ol,.seo ul{padding-left:20px;margin:0}
+.seo li{margin:4px 0}
+.seo details{margin:6px 0}
+.seo a{color:var(--accent)}
+#target:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><a class="brand" href="./"><img src="icon-192.png" alt="" width="34" height="34"><h1>PhoneBeam<span>.</span></h1></a><a href="../" class="home">← Satyam Tiwari</a><button id="theme" type="button" aria-label="Toggle light or dark theme">◐</button></header>
+<p class="sub">Send files, photos and text between your computer and phone: iPhone, Android, Windows or Mac. Encrypted in your browser, sent device to device. No app, no upload, no account.</p>
+
+<div id="pending" class="card notice hidden"><span id="pendingTxt"></span></div>
+
+<section id="start" class="card">
+  <p style="margin-top:0">Open a beam on one device, then scan its QR code with the other, using this page's scanner or the phone's own camera.</p>
+  <div class="row"><button id="open" class="btn">Open a beam</button><button id="scanBtn" class="btn ghost">Scan a QR code</button><button id="install" class="btn ghost hidden">Install app</button></div>
+  <p class="err" id="scanErr"></p>
+  <p id="iosHint" class="muted hidden">Tip: on iPhone, tap Share → <b>Add to Home Screen</b> to keep PhoneBeam as an app.</p>
+</section>
+
+<section id="scan" class="card hidden">
+  <div class="camwrap"><video id="cam" playsinline muted></video><div class="frame"></div></div>
+  <div class="row" style="margin-top:12px;justify-content:space-between"><span class="muted">Point the camera at the PhoneBeam QR code on the other screen.</span><button id="scanCancel" class="btn ghost">Cancel</button></div>
+</section>
+
+<section id="pair" class="card hidden">
+  <div id="qr"></div>
+  <div class="link" id="link"></div>
+  <div class="row" style="margin-top:12px"><button id="copy" class="btn ghost">Copy link</button><button id="shareBtn" class="btn ghost hidden">Share…</button></div>
+  <p class="muted">The secret key is the part of the link after <code>#</code>, which browsers never send to any server. Anyone with this link can join, so only share it with your own devices. Several devices can join the same beam.</p>
+</section>
+
+<section class="card">
+  <div class="status"><span class="dot" id="dot"></span><span id="stat">Not connected</span><button id="addDev" class="mini hidden" style="margin-left:auto">+ Add device</button></div>
+  <div id="pals" class="pals"></div>
+  <div id="fpWrap" class="hidden" style="margin-top:10px"><span class="muted">All screens should show the same emoji:</span><div class="emoji" id="fp"></div></div>
+</section>
+
+<section id="xfer" class="card hidden">
+  <label class="drop" id="drop"><input type="file" id="file" multiple><b>Tap to pick files</b><br><span>or drop them here · paste with Ctrl+V</span></label>
+  <div class="msgrow"><textarea id="msg" rows="2" placeholder="Send text, a link or a password…"></textarea><button id="sendTxt" class="btn">Send</button></div>
+  <p class="muted" id="target"></p>
+  <button id="zipBtn" class="btn ghost hidden" style="margin-top:12px">Save all as ZIP</button>
+  <ul class="files" id="list"></ul>
+</section>
+
+<section class="card seo">
+  <h2>How to send files from PC to phone</h2>
+  <ol>
+    <li>Open <b>PhoneBeam</b> on your PC or laptop and click <b>Open a beam</b>.</li>
+    <li>Scan the QR code with your iPhone or Android camera (or use <b>Scan a QR code</b> on the other device).</li>
+    <li>Check that both screens show the same emoji, then pick or drop files, photos or text on either side.</li>
+    <li>On the phone, tap <b>Preview</b>, <b>Save</b> or <b>Save to Photos</b>. Got many files? <b>Save all as ZIP</b>.</li>
+  </ol>
+  <h2>Why PhoneBeam</h2>
+  <ul class="feat">
+    <li><b>End-to-end encrypted.</b> AES-256-GCM in your browser; the key never reaches a server.</li>
+    <li><b>No app, no account.</b> Works in Safari, Chrome, Edge and Firefox on any device.</li>
+    <li><b>Both directions.</b> PC to phone, phone to PC, Android to iPhone, phone to phone.</li>
+    <li><b>Many devices.</b> Beam to several phones and laptops at once.</li>
+    <li><b>Previews.</b> Images, videos, audio, PDFs and code open right in the page.</li>
+    <li><b>Resumes.</b> If Wi‑Fi drops, the transfer picks up where it stopped.</li>
+    <li><b>Installable.</b> Add it to your home screen; on Android, share files to PhoneBeam from any app.</li>
+  </ul>
+  <h2>FAQ</h2>
+  <details><summary>Is it really private?</summary><p>Yes. A random 256-bit key is made on the device that opens the beam and travels only inside the QR code link, after the <code>#</code>. Browsers never send that part to a server. The devices find each other through the free PeerJS signalling server, then talk directly over WebRTC. If no direct path exists (for example a phone on mobile data), encrypted chunks go through a free relay, Piping Server. Either way, servers only ever see ciphertext, and nothing is stored.</p></details>
+  <details><summary>Is there a file size limit?</summary><p>No fixed limit. Files go straight between devices, so very large files are limited only by the receiving device's memory. The backup relay is slow, so it suits photos and documents rather than long videos.</p></details>
+  <details><summary>Does it work like AirDrop on Windows or Android?</summary><p>Close to it: PhoneBeam works across every platform with nothing to install, and it isn't limited to Apple devices or the same Wi‑Fi network.</p></details>
+  <details><summary>Who made this?</summary><p>PhoneBeam is a free tool by <a href="../">Satyam Tiwari</a>. It runs entirely in your browser, on a static page with no backend.</p></details>
+</section>
+</main>
+
+<div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="mname">
+  <div class="mbox">
+    <div class="mhead"><b id="mname"></b><div class="row"><button id="mshare" class="mini">Share</button><button id="msave" class="mini primary">Save</button><button id="mclose" class="mini" aria-label="Close preview">✕</button></div></div>
+    <div id="mbody"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+$('theme').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('theme', t) } catch (e) {}
+};
+
+const CHUNK = 64 * 1024, HIGH_WATER = 4 * 1024 * 1024, P2P_TIMEOUT = 12000;
+const RELAY = 'https://ppng.io/';
+const FORCE_RELAY = new URLSearchParams(location.search).has('relay');  // testing: skip WebRTC
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const rid = n => b64u(crypto.getRandomValues(new Uint8Array(n))).replace(/[-_]/g, 'x').toLowerCase();
+const human = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1073741824).toFixed(2) + ' GB';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const EMOJI = ['🍎','🚀','🐙','🌵','🎸','🦊','🍩','⚡','🌈','🐢','🎈','🔭','🍄','🐝','🧊','🎲','🦉','🌻','🍉','🛸','🐳','🔥','🍀','🎯','🦄','🍕','🌙','🐧','🎧','🧲','🥑','🪐'];
+
+function deviceName() {
+  const u = navigator.userAgent;
+  if (/iPhone/.test(u)) return '📱 iPhone';
+  if (/iPad|Macintosh/.test(u) && navigator.maxTouchPoints > 1) return '📱 iPad';
+  if (/Android/.test(u)) return /Mobile/.test(u) ? '📱 Android phone' : '📱 Android tablet';
+  if (/Mac/.test(u)) return '💻 Mac';
+  if (/Windows/.test(u)) return '💻 Windows PC';
+  if (/Linux|CrOS/.test(u)) return '💻 Computer';
+  return '🖥️ Device';
+}
+
+// Optional TURN relay for fast connections through strict NATs. Free at metered.ca: paste your
+// app's credentials URL, e.g. 'https://YOURAPP.metered.live/api/v1/turn/credentials?apiKey=XXXX'.
+const TURN_CREDENTIALS_URL = '';
+let iceServers = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }];
+const iceReady = TURN_CREDENTIALS_URL ? fetch(TURN_CREDENTIALS_URL).then(r => r.json()).then(t => { iceServers = iceServers.concat(t); }).catch(() => {}) : Promise.resolve();
+const newPeer = id => new Peer(id, { debug: 1, config: { iceServers } });
+
+// ================= state =================
+// The host is the hub of a room; every guest has one link to the host. Each link ("pal") has its
+// own transport, message counters, send queue and resume state.
+let key, rawKey, isHost = false, peer, hostId, relayBase;
+const myGid = rid(6);
+const pals = new Map();           // id -> pal
+const received = [];              // File objects, for "Save all as ZIP"
+let wakeLock = null;
+
+function setStatus(text, cls) { $('stat').textContent = text; $('dot').className = 'dot ' + (cls || ''); }
+
+async function fingerprint(raw) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', raw));
+  return [0, 1, 2, 3].map(i => EMOJI[h[i] % 32]).join('');
+}
+
+function getPal(id) {
+  let p = pals.get(id);
+  if (!p) {
+    p = { id, name: isHost ? 'Device' : 'Host', tx: null, epoch: -1, sctr: 0, rctr: 0, rchain: Promise.resolve(), schain: Promise.resolve(),
+          queue: [], current: null, sending: false, incoming: new Map(), cur: null, peerHave: null, haveWait: null };
+    pals.set(id, p);
+  }
+  return p;
+}
+
+// ================= crypto =================
+// Every message: 12-byte random IV || AES-GCM ciphertext. The additional data names the direction
+// and a per-connection counter, so nothing in between can drop, replay, reorder or reflect messages.
+const dirOut = () => isHost ? 'h' : 'g', dirIn = () => isHost ? 'g' : 'h';
+async function encryptWith(aad, type, payload) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const pt = new Uint8Array(1 + payload.byteLength);
+  pt[0] = type; pt.set(new Uint8Array(payload), 1);
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(aad) }, key, pt);
+  const out = new Uint8Array(12 + ct.byteLength);
+  out.set(iv); out.set(new Uint8Array(ct), 12);
+  return out.buffer;
+}
+async function decryptWith(aad, buf) {
+  buf = new Uint8Array(buf);
+  const pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.subarray(0, 12), additionalData: enc.encode(aad) }, key, buf.subarray(12)));
+  return { type: pt[0], data: pt.subarray(1) };
+}
+// sends on one link go through a single chain, so counters always match the order on the wire
+function sendMsg(p, type, payload) {
+  const tx = p.tx;
+  return (p.schain = p.schain.then(async () => { if (tx && p.tx === tx && tx.alive()) tx.send(await encryptWith(dirOut() + p.sctr++, type, payload)); }));
+}
+const sendJSON = (p, type, obj) => sendMsg(p, type, enc.encode(JSON.stringify(obj)));
+
+// ================= transports: send(buf), drain(), chunk, alive(), close() =================
+function p2pTransport(c, onDead) {
+  const dc = c.dataChannel;
+  dc.bufferedAmountLowThreshold = HIGH_WATER / 4;
+  let dead = false;
+  const t = {
+    kind: 'direct', chunk: CHUNK, alive: () => !dead && c.open,
+    send: b => c.send(b),
+    drain: () => (dead || dc.bufferedAmount < HIGH_WATER) ? Promise.resolve() : new Promise(r => { dc.addEventListener('bufferedamountlow', r, { once: true }); c.on('close', r); }),
+    close() { dead = true; try { c.close(); } catch (e) {} },
+  };
+  c.on('close', () => { if (!dead) { dead = true; onDead(t); } });
+  return t;
+}
+
+// Fallback when no direct path exists (e.g. a phone on mobile data): ciphertext goes through
+// Piping Server, a free HTTP relay that streams each POST to the matching GET and stores nothing.
+// Paths derive from a hash of the secret key, so only devices holding the key know them.
+function relayTransport(outBase, inBase, startIn, onMsg, onDead) {
+  let outSeq = 0, inflight = 0, waiters = [], dead = false;
+  const ctl = new AbortController();
+  const SEND_WINDOW = 1, RECV_AHEAD = 1;  // stays under the browser's ~6 connections per host
+  const die = () => { if (!dead) { dead = true; ctl.abort(); waiters.splice(0).forEach(w => w()); onDead(t); } };
+  const post = async (seq, b) => {
+    for (let i = 0; i < 5 && !dead; i++) {
+      try { const r = await fetch(outBase + seq, { method: 'POST', body: b, signal: ctl.signal }); if (r.ok) return; } catch (e) {}
+      await sleep(1000);
+    }
+    die();
+  };
+  const t = {
+    kind: 'relay', chunk: 256 * 1024, alive: () => !dead,
+    send(b) { inflight++; post(outSeq++, b).finally(() => { inflight--; const w = waiters.shift(); w && w(); }); },
+    drain: () => (dead || inflight < SEND_WINDOW) ? Promise.resolve() : new Promise(r => waiters.push(r)),
+    close() { dead = true; ctl.abort(); waiters.splice(0).forEach(w => w()); },
+  };
+  const pending = new Map();
+  const get = seq => {
+    if (!pending.has(seq)) pending.set(seq, (async () => {
+      while (!dead) {
+        try { const r = await fetch(inBase + seq, { signal: ctl.signal }); if (r.ok) return await r.arrayBuffer(); } catch (e) {}
+        await sleep(1000);
+      }
+      throw new Error('closed');
+    })());
+    return pending.get(seq);
+  };
+  (async () => {
+    for (let seq = startIn; !dead; seq++) {
+      for (let k = 1; k <= RECV_AHEAD; k++) get(seq + k).catch(() => {});
+      let buf; try { buf = await get(seq); } catch (e) { return; }
+      pending.delete(seq);
+      onMsg(buf);
+    }
+  })();
+  return t;
+}
+
+// a new transport for a link: reset counters, swap it in, say hello (with resume info)
+function useTransport(p, t, epoch) {
+  if (p.tx) p.tx.close();
+  p.tx = t; p.epoch = epoch; p.sctr = 0; p.rctr = 0;
+  p.rchain = Promise.resolve(); p.schain = Promise.resolve();
+  p.peerHave = null; p.haveWait = new Promise(r => p.haveResolve = r);
+  const have = [...p.incoming.values()].filter(x => !x.done).map(x => ({ fid: x.meta.fid, got: x.got }));
+  sendJSON(p, 5, { name: deviceName(), have });
+  renderPals(); lockScreen();
+  $('xfer').classList.remove('hidden'); $('fpWrap').classList.remove('hidden');
+  if (!isHost) $('pair').classList.add('hidden');
+}
+function deliver(p, t, d) {
+  if (p.tx !== t) return;  // stale transport
+  p.rchain = p.rchain.then(() => (d instanceof Blob ? d.arrayBuffer() : d)).then(async buf => {
+    if (p.tx !== t) return;
+    const msg = await decryptWith(dirIn() + p.rctr++, buf);
+    await onMessage(p, msg);
+  }).catch(e => {
+    console.error(e);
+    if (p.tx === t) { setStatus('Decryption failed: wrong key or tampered data. Link closed.', 'off'); t.close(); p.tx = null; renderPals(); }
+  });
+}
+function lost(p, t) {
+  if (p.tx !== t) return;
+  p.tx = null; renderPals();
+  if (!isHost) reconnect();
+}
+
+// ================= host =================
+async function host() {
+  $('open').disabled = true; isHost = true;
+  rawKey = crypto.getRandomValues(new Uint8Array(32));
+  key = await crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  const id = 'beam-' + rid(9);
+  const url = location.origin + location.pathname + '#' + id + '.' + b64u(rawKey);
+  setStatus('Contacting signalling server…', 'wait');
+  await iceReady;
+  relayBase = await relayPrefix(rawKey);
+  peer = newPeer(id);
+  peer.on('open', async () => {
+    const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+    $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    $('link').textContent = url;
+    $('start').classList.add('hidden'); $('pair').classList.remove('hidden');
+    $('fp').textContent = await fingerprint(rawKey);
+    renderPals();
+  });
+  peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+  peer.on('connection', c => {
+    const md = c.metadata || {}, gid = String(md.gid || '').slice(0, 20), epoch = +md.e || 0;
+    if (!/^[a-z0-9]+$/.test(gid)) return c.close();
+    c.on('open', () => {
+      const p = getPal(gid);
+      if (epoch <= p.epoch) return c.close();  // older attempt, or the guest already fell back to the relay
+      let t; t = p2pTransport(c, x => lost(p, x));
+      c.on('data', d => deliver(p, t, d));
+      useTransport(p, t, epoch);
+    });
+  });
+  peer.on('error', e => { if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') setStatus('Signalling problem: ' + e.type + '. Retrying…', 'wait'); });
+  listenRelayHellos();
+  $('copy').onclick = () => navigator.clipboard.writeText(url).then(() => { $('copy').textContent = 'Copied!'; setTimeout(() => $('copy').textContent = 'Copy link', 1500); });
+  if (navigator.share) { $('shareBtn').classList.remove('hidden'); $('shareBtn').onclick = () => navigator.share({ url }).catch(() => {}); }
+  $('addDev').onclick = () => $('pair').classList.toggle('hidden');
+}
+
+async function relayPrefix(raw) {
+  const h = b64u(await crypto.subtle.digest('SHA-256', new Uint8Array([...enc.encode('beam-relay:'), ...raw]))).slice(0, 32);
+  return RELAY + 'beam-' + h;
+}
+// guests that cannot reach us directly announce themselves here (one GET answers one POST)
+async function listenRelayHellos() {
+  for (;;) {
+    let buf;
+    try { const r = await fetch(relayBase + '-hello'); if (!r.ok) throw 0; buf = await r.arrayBuffer(); }
+    catch (e) { await sleep(2000); continue; }
+    try {
+      const { data } = await decryptWith('hello', buf);
+      const { gid, e } = JSON.parse(dec.decode(data));
+      if (!/^[a-z0-9]+$/.test(gid)) continue;
+      const p = getPal(gid);
+      if (e < p.epoch) continue;
+      const base = `${relayBase}-${gid}-${e}`;
+      let t; t = relayTransport(base + '-h-', base + '-g-', 0, d => deliver(p, t, d), x => lost(p, x));
+      useTransport(p, t, e + 0.5);  // relay beats a direct link from the same attempt
+    } catch (err) { console.warn('bad hello', err); }
+  }
+}
+
+// ================= guest =================
+let attempt = 0, reconnecting = false;
+async function join(id, rawB64) {
+  history.replaceState(null, '', location.pathname);  // keep the key out of history and screenshots
+  $('start').classList.add('hidden');
+  hostId = id; rawKey = unb64u(rawB64);
+  key = await crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  relayBase = await relayPrefix(rawKey);
+  $('fp').textContent = await fingerprint(rawKey);
+  await iceReady;
+  connectOnce();
+}
+function connectOnce() {
+  const e = ++attempt, p = getPal('host');
+  let settled = false;
+  setStatus(p.incoming.size || p.current ? 'Reconnecting…' : 'Connecting…', 'wait');
+  const fallback = async () => {
+    if (settled || e !== attempt) return; settled = true;
+    setStatus('No direct path, switching to encrypted relay…', 'wait');
+    const base = `${relayBase}-${myGid}-${e}`;
+    let t; t = relayTransport(base + '-g-', base + '-h-', 0, d => deliver(p, t, d), x => lost(p, x));
+    try { await fetch(relayBase + '-hello', { method: 'POST', body: await encryptWith('hello', 0, enc.encode(JSON.stringify({ gid: myGid, e }))) }); }
+    catch (err) { t.close(); settled = false; return reconnect(); }
+    if (e === attempt) useTransport(p, t, e + 0.5);
+  };
+  if (FORCE_RELAY) return fallback();
+  const timer = setTimeout(fallback, P2P_TIMEOUT);
+  const go = () => {
+    const c = peer.connect(hostId, { reliable: true, serialization: 'raw', metadata: { gid: myGid, e } });
+    c.on('open', () => {
+      if (settled || e !== attempt) return c.close();
+      settled = true; clearTimeout(timer);
+      let t; t = p2pTransport(c, x => lost(p, x));
+      c.on('data', d => deliver(p, t, d));
+      useTransport(p, t, e);
+    });
+    c.on('error', () => { clearTimeout(timer); fallback(); });
+  };
+  if (peer && !peer.destroyed && peer.open) go();
+  else {
+    if (peer) try { peer.destroy(); } catch (err) {}
+    peer = newPeer();
+    peer.on('open', go);
+    peer.on('error', err => {
+      if (err.type === 'peer-unavailable') { settled = true; clearTimeout(timer); setStatus('That beam is closed. Open a new one on the other device.', 'off'); }
+      else { clearTimeout(timer); fallback(); }
+    });
+  }
+}
+async function reconnect() {
+  if (reconnecting) return; reconnecting = true;
+  setStatus('Connection lost. Reconnecting…', 'wait');
+  await sleep(1500);
+  reconnecting = false;
+  connectOnce();
+}
+
+// ================= device list / status =================
+function renderPals() {
+  const live = [...pals.values()].filter(p => p.tx);
+  const box = $('pals'); box.innerHTML = '';
+  for (const p of pals.values()) {
+    const s = document.createElement('span'); s.className = 'pal' + (p.tx ? '' : ' gone');
+    s.textContent = `${p.name} · ${p.tx ? (p.tx.kind === 'direct' ? 'direct' : 'relay (slow)') : 'offline'}`;
+    box.append(s);
+  }
+  if (isHost) {
+    $('addDev').classList.toggle('hidden', !live.length);
+    if (!live.length) setStatus(pals.size ? 'Waiting for devices to come back…' : 'Waiting for the other device…', 'wait');
+    else { setStatus(`Connected to ${live.length} device${live.length > 1 ? 's' : ''}, end-to-end encrypted`, 'on'); if (live.length) $('pair').classList.add('hidden'); }
+  } else if (live.length) {
+    setStatus(live[0].tx.kind === 'direct' ? 'Connected directly, end-to-end encrypted' : 'Connected via encrypted backup relay (no direct path, so it is slow)', 'on');
+  }
+  $('target').textContent = isHost && live.length > 1 ? `Files and text go to all ${live.length} devices.` : '';
+}
+
+// ================= messages =================
+// 1 file start {fid,name,size,type,offset} · 2 file chunk · 3 text · 5 hello {name, have:[{fid,got}]}
+async function onMessage(p, { type, data }) {
+  if (type === 5) {
+    const s = JSON.parse(dec.decode(data));
+    p.name = String(s.name || 'Device').slice(0, 40);
+    p.peerHave = new Map((s.have || []).map(h => [h.fid, h.got]));
+    p.haveResolve(); renderPals(); pump(p);
+  } else if (type === 1) {
+    const meta = JSON.parse(dec.decode(data));
+    let inc = p.incoming.get(meta.fid);
+    if (inc && !inc.done && meta.offset === inc.got) inc.row.status(`↓ resuming from ${p.name}`);
+    else {
+      inc = { meta, parts: [], got: 0, done: false, row: addRow(meta.name, meta.size, `↓ from ${p.name}`) };
+      p.incoming.set(meta.fid, inc);
+    }
+    p.cur = inc;
+    if (meta.size === 0) finishIncoming(p, inc);
+  } else if (type === 2 && p.cur && !p.cur.done) {
+    const inc = p.cur;
+    inc.parts.push(data.slice()); inc.got += data.byteLength;
+    inc.row.progress(inc.got);
+    if (inc.got >= inc.meta.size) finishIncoming(p, inc);
+  } else if (type === 3) {
+    addText(dec.decode(data), `↓ from ${p.name}`); ping();
+  }
+}
+function finishIncoming(p, inc) {
+  inc.done = true; p.cur = null;
+  const file = new File(inc.parts, inc.meta.name, { type: mimeOf(inc.meta.name, inc.meta.type) });
+  inc.parts = null;
+  received.push(file); updateZip();
+  inc.row.done(`↓ from ${p.name} · ${human(inc.meta.size)}`);
+  if (kindOf(file.name, file.type) === 'image') thumb(inc.row.li, file);
+  actions(inc.row.li, file);
+  ping();
+}
+
+// ================= sending =================
+function queueFiles(files) {
+  files = [...files]; if (!files.length) return;
+  const targets = [...pals.values()].filter(p => p.tx);
+  if (!targets.length) { pendingShare.push(...files); showPending(); return; }
+  for (const f of files) {
+    const fid = rid(8), many = targets.length > 1;
+    for (const p of targets) { p.queue.push({ file: f, fid, row: null, label: many ? ` to ${p.name}` : '' }); pump(p); }
+  }
+}
+async function pump(p) {
+  if (p.sending || !p.tx) return;
+  p.sending = true;
+  try {
+    await p.haveWait;
+    while (p.tx && p.tx.alive() && (p.current || p.queue.length)) {
+      const item = p.current || (p.current = p.queue.shift());
+      const f = item.file, tx = p.tx;
+      let off = (p.peerHave && p.peerHave.get(item.fid)) || 0;
+      if (off > f.size) off = 0;
+      p.peerHave && p.peerHave.delete(item.fid);
+      if (!item.row) item.row = addRow(f.name, f.size, '↑ sending' + item.label, f);
+      else item.row.status('↑ resuming' + item.label);
+      await sendJSON(p, 1, { fid: item.fid, name: f.name, size: f.size, type: f.type, offset: off });
+      let ok = true;
+      for (; off < f.size; off += tx.chunk) {
+        const chunk = await f.slice(off, off + tx.chunk).arrayBuffer();
+        await tx.drain();
+        if (p.tx !== tx || !tx.alive()) { ok = false; break; }
+        await sendMsg(p, 2, chunk);
+        item.row.progress(Math.min(f.size, off + tx.chunk));
+      }
+      if (!ok) { item.row.status('↑ paused, waiting to resume' + item.label); break; }
+      await tx.drain();
+      if (p.tx !== tx || !tx.alive()) { item.row.status('↑ paused, waiting to resume' + item.label); break; }
+      item.row.done(`↑ sent${item.label} · ${human(f.size)}`);
+      p.current = null;
+    }
+  } finally { p.sending = false; }
+  if (p.tx && p.tx.alive() && (p.current || p.queue.length)) pump(p);
+}
+async function sendText() {
+  const text = $('msg').value.trim();
+  const targets = [...pals.values()].filter(p => p.tx);
+  if (!text || !targets.length) return;
+  $('msg').value = '';
+  addText(text, targets.length > 1 ? `↑ you sent to ${targets.length} devices` : '↑ you sent');
+  for (const p of targets) sendMsg(p, 3, enc.encode(text));
+}
+const busy = () => [...pals.values()].some(p => p.current || p.queue.length || (p.cur && !p.cur.done));
+
+// ================= file kinds, previews =================
+const EXT_MIME = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', heic: 'image/heic', svg: 'image/svg+xml', mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', zip: 'application/zip' };
+const TEXT_EXT = /\.(txt|md|csv|tsv|json|js|ts|py|c|cc|cpp|h|hpp|java|rs|go|tex|bib|html?|css|xml|ya?ml|toml|ini|log|sh|ps1|r|m|jl|sql)$/i;
+const extOf = n => (n.match(/\.([^.]+)$/) || [, ''])[1].toLowerCase();
+const mimeOf = (name, type) => type || EXT_MIME[extOf(name)] || (TEXT_EXT.test(name) ? 'text/plain' : 'application/octet-stream');
+function kindOf(name, type) {
+  const t = mimeOf(name, type);
+  if (t.startsWith('image/') && t !== 'image/heic') return 'image';
+  if (t.startsWith('video/')) return 'video';
+  if (t.startsWith('audio/')) return 'audio';
+  if (t === 'application/pdf') return 'pdf';
+  if (t.startsWith('text/') || TEXT_EXT.test(name) || t === 'application/json') return 'text';
+  return null;
+}
+const ICON = { image: '🖼️', video: '🎬', audio: '🎵', pdf: '📄', text: '📝' };
+
+async function preview(file) {
+  const kind = kindOf(file.name, file.type), url = URL.createObjectURL(file), body = $('mbody');
+  body.innerHTML = '';
+  $('mname').textContent = file.name;
+  $('msave').onclick = () => saveFile(file);
+  $('mshare').classList.toggle('hidden', !canShareFile(file));
+  $('mshare').onclick = () => shareFile(file);
+  let el;
+  if (kind === 'image') { el = document.createElement('img'); el.src = url; el.alt = file.name; }
+  else if (kind === 'video' || kind === 'audio') { el = document.createElement(kind); el.src = url; el.controls = true; el.playsInline = true; }
+  else if (kind === 'pdf') { el = document.createElement('iframe'); el.src = url; el.title = file.name; }
+  else if (kind === 'text') { el = document.createElement('pre'); const t = await file.slice(0, 500000).text(); el.textContent = t + (file.size > 500000 ? '\n\n… (preview shows the first 500 KB)' : ''); }
+  else { el = document.createElement('p'); el.className = 'muted'; el.textContent = 'No preview for this file type. Use Save to open it.'; }
+  body.append(el);
+  $('modal').classList.remove('hidden');
+  $('modal').dataset.url = url;
+}
+function closePreview() {
+  $('modal').classList.add('hidden'); $('mbody').innerHTML = '';
+  if ($('modal').dataset.url) URL.revokeObjectURL($('modal').dataset.url);
+}
+$('mclose').onclick = closePreview;
+$('modal').onclick = e => { if (e.target === $('modal')) closePreview(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePreview(); });
+
+const canShareFile = f => !!(navigator.canShare && navigator.canShare({ files: [f] }));
+const shareFile = f => navigator.share({ files: [f] }).catch(() => {});
+function saveFile(f) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+
+// ================= list rows =================
+function addRow(name, size, dir, file) {
+  const li = document.createElement('li');
+  const kind = kindOf(name, file && file.type);
+  li.innerHTML = `<div class="thumb">${ICON[kind] || '📦'}</div><div class="main"><div class="name"><b></b><small></small></div><div class="bar"><i></i></div><div class="acts"></div></div>`;
+  li.querySelector('b').textContent = name;
+  if (file && kind === 'image') thumb(li, file);
+  $('list').prepend(li);
+  const small = li.querySelector('small');
+  let t0 = performance.now(), b0 = 0, label = dir;
+  small.textContent = `${dir} · ${human(size)}`;
+  return {
+    li,
+    status(text) { label = text; small.textContent = `${text} · ${human(size)}`; t0 = performance.now(); b0 = -1; },
+    progress(done) {
+      if (b0 < 0) b0 = done;
+      const p = size ? Math.min(1, done / size) : 1, dt = (performance.now() - t0) / 1000, rate = (done - b0) / Math.max(dt, 0.001);
+      li.querySelector('i').style.width = (100 * p).toFixed(1) + '%';
+      if (dt > 0.5 && p < 1 && rate > 0) small.textContent = `${label} · ${Math.round(p * 100)}% · ${human(rate)}/s · ${Math.ceil((size - done) / rate)} s left`;
+    },
+    done(text) { li.querySelector('i').style.width = '100%'; li.classList.add('fin'); small.textContent = text; },
+  };
+}
+function thumb(li, file) {
+  const img = document.createElement('img'); img.alt = '';
+  img.onload = () => URL.revokeObjectURL(img.src);
+  img.src = URL.createObjectURL(file);
+  li.querySelector('.thumb').replaceChildren(img);
+}
+function actions(li, file) {
+  const box = li.querySelector('.acts');
+  const add = (label, fn, primary) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.className = primary ? 'mini primary' : 'mini'; b.onclick = fn; box.append(b); };
+  if (kindOf(file.name, file.type)) add('Preview', () => preview(file), true);
+  add('Save', () => saveFile(file), !kindOf(file.name, file.type));
+  if (canShareFile(file)) add('Share / Save to Photos', () => shareFile(file));
+}
+
+// ================= text messages =================
+function addText(text, who) {
+  const li = document.createElement('li'); li.className = 'txt';
+  li.innerHTML = `<div class="thumb">💬</div><div class="main"><small class="who"></small><div class="body"></div><div class="acts"></div></div>`;
+  li.querySelector('.who').textContent = who;
+  const body = li.querySelector('.body');
+  text.split(/(https?:\/\/[^\s<>"']+)/g).forEach((part, i) => {
+    if (i % 2) { const a = document.createElement('a'); a.href = part; a.textContent = part; a.target = '_blank'; a.rel = 'noopener noreferrer'; body.append(a); }
+    else body.append(part);
+  });
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = 'Copy';
+  b.onclick = () => navigator.clipboard.writeText(text).then(() => { b.textContent = 'Copied!'; setTimeout(() => b.textContent = 'Copy', 1500); });
+  li.querySelector('.acts').append(b);
+  $('list').prepend(li);
+}
+$('sendTxt').onclick = sendText;
+$('msg').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) sendText(); });
+
+// ================= ZIP of everything received (stored, no compression; fine for photos/videos) =================
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8, c = 0xFFFFFFFF) { for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return c; }
+async function makeZip(files) {
+  const parts = [], central = [], used = new Set();
+  let offset = 0;
+  const now = new Date(), dosT = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1), dosD = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  for (const f of files) {
+    let name = f.name, i = 1;
+    while (used.has(name)) name = f.name.replace(/(\.[^.]*)?$/, ` (${i++})$1`);
+    used.add(name);
+    const nb = enc.encode(name);
+    let c = 0xFFFFFFFF;
+    for (let o = 0; o < f.size; o += 8 << 20) c = crc32(new Uint8Array(await f.slice(o, o + (8 << 20)).arrayBuffer()), c);
+    const crc = (c ^ 0xFFFFFFFF) >>> 0;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, dosT, true); h.setUint16(12, dosD, true); h.setUint32(14, crc, true); h.setUint32(18, f.size, true); h.setUint32(22, f.size, true);
+    h.setUint16(26, nb.length, true); h.setUint16(28, 0, true);
+    parts.push(h.buffer, nb, f);
+    const cd = new DataView(new ArrayBuffer(46));
+    cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(8, 0x0800, true); cd.setUint16(10, 0, true);
+    cd.setUint16(12, dosT, true); cd.setUint16(14, dosD, true); cd.setUint32(16, crc, true); cd.setUint32(20, f.size, true); cd.setUint32(24, f.size, true);
+    cd.setUint16(28, nb.length, true); cd.setUint32(42, offset, true);
+    central.push(cd.buffer, nb);
+    offset += 30 + nb.length + f.size;
+  }
+  const cdSize = central.reduce((s, b) => s + b.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new File([...parts, ...central, end.buffer], `phonebeam-${now.toISOString().slice(0, 10)}.zip`, { type: 'application/zip' });
+}
+function updateZip() {
+  $('zipBtn').classList.toggle('hidden', received.length < 2);
+  $('zipBtn').textContent = `Save all ${received.length} files as ZIP`;
+}
+$('zipBtn').onclick = async () => {
+  const b = $('zipBtn'); b.disabled = true; b.textContent = 'Packing…';
+  try { saveFile(await makeZip(received)); } finally { b.disabled = false; updateZip(); }
+};
+
+// ================= niceties: keep screen awake, warn on close, alert on arrival =================
+async function lockScreen() { try { if (navigator.wakeLock && !wakeLock && document.visibilityState === 'visible') { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.onrelease = () => wakeLock = null; } } catch (e) {} }
+window.addEventListener('beforeunload', e => { if (busy()) { e.preventDefault(); e.returnValue = ''; } });
+const baseTitle = document.title;
+function ping() {
+  if (navigator.vibrate) navigator.vibrate(60);
+  if (document.hidden) document.title = '● New in PhoneBeam';
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { document.title = baseTitle; if (pals.size) lockScreen(); } });
+
+$('file').onchange = e => { queueFiles(e.target.files); e.target.value = ''; };
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('hover'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('hover'); }));
+drop.addEventListener('drop', e => queueFiles(e.dataTransfer.files));
+document.addEventListener('paste', e => {
+  if (![...pals.values()].some(p => p.tx)) return;
+  const files = [...(e.clipboardData && e.clipboardData.files || [])];
+  if (files.length) { e.preventDefault(); queueFiles(files.map((f, i) => f.name === 'image.png' ? new File([f], `pasted-${Date.now()}${i ? '-' + i : ''}.png`, { type: f.type }) : f)); }
+});
+
+// ================= files shared into the installed app (Android share sheet) =================
+let pendingShare = [];
+function showPending() {
+  $('pending').classList.toggle('hidden', !pendingShare.length);
+  $('pendingTxt').textContent = `${pendingShare.length} file${pendingShare.length > 1 ? 's' : ''} ready to send: open a beam or scan one, and they go as soon as a device connects.`;
+}
+const _useTransport = useTransport;
+useTransport = function (p, t, e) {
+  _useTransport(p, t, e);
+  if (pendingShare.length) { const f = pendingShare; pendingShare = []; showPending(); setTimeout(() => queueFiles(f), 300); }
+};
+async function loadShared() {
+  if (!new URLSearchParams(location.search).has('shared') || !('caches' in window)) return;
+  history.replaceState(null, '', location.pathname);
+  const c = await caches.open('phonebeam-share');
+  for (const req of await c.keys()) {
+    const r = await c.match(req); await c.delete(req);
+    if (req.url.endsWith('/text')) { $('msg').value = await r.text(); continue; }
+    const name = decodeURIComponent(r.headers.get('x-name') || 'file');
+    pendingShare.push(new File([await r.blob()], name, { type: r.headers.get('content-type') || '' }));
+  }
+  showPending();
+}
+
+// ================= install as an app =================
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('install').classList.remove('hidden'); });
+$('install').onclick = async () => {
+  if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('install').classList.add('hidden'); }
+};
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (!standalone && /iPhone|iPad/.test(navigator.userAgent)) $('iosHint').classList.remove('hidden');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// ================= QR scanner (BarcodeDetector where available, jsQR otherwise, e.g. iPhone) =================
+let scanStream = null;
+const BEAM_RE = /#(beam-[a-z0-9]+)\.([A-Za-z0-9_-]{43})/;
+async function startScan() {
+  $('scanErr').textContent = '';
+  try { scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); }
+  catch (e) { $('scanErr').textContent = 'Camera unavailable: ' + (e.name === 'NotAllowedError' ? 'permission denied.' : e.message); return; }
+  $('start').classList.add('hidden'); $('scan').classList.remove('hidden');
+  const v = $('cam'); v.srcObject = scanStream; await v.play().catch(() => {});
+  let detect;
+  if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) {
+    const bd = new BarcodeDetector({ formats: ['qr_code'] });
+    detect = async () => ((await bd.detect(v))[0] || {}).rawValue;
+  } else {
+    if (!window.jsQR) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'https://unpkg.com/jsqr@1.4.0/dist/jsQR.js'; s.onload = ok; s.onerror = bad; document.head.append(s); });
+    const c = document.createElement('canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
+    detect = async () => {
+      if (!v.videoWidth) return;
+      const s = Math.min(1, 640 / v.videoWidth); c.width = v.videoWidth * s; c.height = v.videoHeight * s;
+      ctx.drawImage(v, 0, 0, c.width, c.height);
+      const r = jsQR(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'dontInvert' });
+      return r && r.data;
+    };
+  }
+  while (scanStream) {
+    const text = await detect().catch(() => null);
+    const m = text && text.match(BEAM_RE);
+    if (m) { stopScan(); join(m[1], m[2]); return; }
+    if (text) $('scanErr').textContent = 'That QR code is not a PhoneBeam link.';
+    await sleep(150);
+  }
+}
+function stopScan(back) {
+  if (scanStream) scanStream.getTracks().forEach(t => t.stop());
+  scanStream = null; $('scan').classList.add('hidden');
+  if (back) $('start').classList.remove('hidden');
+}
+$('scanBtn').onclick = startScan;
+$('scanCancel').onclick = () => stopScan(true);
+if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) $('scanBtn').classList.add('hidden');
+
+$('open').onclick = host;
+loadShared();
+const m = location.hash.match(/^#(beam-[a-z0-9]+)\.([A-Za-z0-9_-]{43})$/);
+if (m) join(m[1], m[2]);
+</script>
+</body>
+</html>
