@@ -36,10 +36,10 @@
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="preload" as="image" href="assets/img/profile.jpg">
+<link rel="preload" as="image" href="assets/img/profile.webp" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400&display=swap"></noscript>
 <script>(()=>{const R=document.documentElement;let t,k;try{t=localStorage.getItem('theme');k=localStorage.getItem('themeK')}catch(e){}R.dataset.theme=t||'light';R.style.setProperty('--k',(k??0)+'%')})()</script>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/theme.css">
@@ -72,7 +72,7 @@
 <header class="hero" id="top">
   <canvas id="trail" aria-hidden="true"></canvas>
   <div class="wrap">
-    <span class="avwrap" title="Drag me around, scroll or pinch to zoom. Double-click to reset."><img class="avatar" draggable="false" fetchpriority="high" decoding="async" src="assets/img/profile.jpg" alt="Portrait of Satyam Tiwari" width="280" height="424"><span class="drag-hint" aria-hidden="true">drag · scroll or pinch to zoom</span></span>
+    <span class="avwrap" title="Drag me around, scroll or pinch to zoom. Double-click to reset."><picture><source srcset="assets/img/profile.webp" type="image/webp"><img class="avatar" draggable="false" fetchpriority="high" decoding="async" src="assets/img/profile.jpg" alt="Portrait of Satyam Tiwari" width="280" height="424"></picture><span class="drag-hint" aria-hidden="true">drag · scroll or pinch to zoom</span></span>
     <p class="eyebrow mono">PhD Researcher · Biophysics · Jagiellonian University</p>
     <h1>Hi, I am <span class="mark name" aria-hidden="true"><span class="l" style="--i:0">S</span><span class="l" style="--i:1">a</span><span class="l" style="--i:2">t</span><span class="l" style="--i:3">y</span><span class="l" style="--i:4">a</span><span class="l" style="--i:5">m</span></span> <span class="wave" aria-hidden="true">👋</span><span class="sr">Satyam Tiwari</span></h1>
     <p class="lead">I am developing algorithms for reconstructing attenuation maps from <span class="mark">detector-scattered coincidences</span> in PET imaging.</p>
