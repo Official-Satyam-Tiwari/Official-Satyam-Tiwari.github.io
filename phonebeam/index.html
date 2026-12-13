@@ -135,7 +135,8 @@ summary{cursor:pointer;color:var(--text)}
 .vlabel{font-weight:500}
 .badge{color:var(--accent)}
 .vbtns{margin-left:auto;display:flex;gap:6px}
-.viewer video{width:100%;max-height:70vh;display:block;background:#000}
+.viewer video,.viewer img{width:100%;max-height:70vh;display:block;background:#000;object-fit:contain}
+.viewer:fullscreen img{flex:1;max-height:none}
 </style>
 </head>
 <body>
@@ -575,6 +576,8 @@ async function onMessage(p, { type, data }) {
     addText(dec.decode(data), `↓ from ${p.name}`); ping();
   } else if (type === 6) {
     checkFingerprints(p, JSON.parse(dec.decode(data)));
+  } else if (type === 8) {
+    onFrame(p, data);
   } else if (type === 7) {
     removeViewer(String(JSON.parse(dec.decode(data)).cid));
   }
@@ -649,13 +652,15 @@ const busy = () => [...pals.values()].some(p => p.current || p.queue.length || (
 let myShare = null;                      // { stream, kind, calls: Map(palId -> call), cid }
 const viewers = new Map();               // cid -> { call, el, pal }
 const fps = sdp => [...(sdp || '').matchAll(/a=fingerprint:(\S+ \S+)/g)].map(m => m[1].toUpperCase()).sort().join(',');
-function canStream() { return [...pals.values()].some(p => p.tx && p.tx.kind === 'direct' && p.peerId); }
+function canStream() { return [...pals.values()].some(p => p.tx); }
+const directTo = p => p.tx && p.tx.kind === 'direct' && p.peerId;
 function updateMediaButtons() {
   const ok = canStream();
   $('shareScreen').classList.toggle('hidden', !navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia);
   ['shareScreen', 'shareCam'].forEach(id => { $(id).disabled = !ok || !!myShare; });
   $('stopShare').classList.toggle('hidden', !myShare);
-  $('mediaNote').textContent = [...pals.values()].some(p => p.tx) && !ok ? 'Live sharing needs a direct connection (not available over the backup relay).' : '';
+  const relayOnly = [...pals.values()].some(p => p.tx && !directTo(p));
+  $('mediaNote').textContent = relayOnly ? 'On the backup relay, screen and camera sharing send an encrypted still image every few seconds instead of live video.' : '';
 }
 async function startShare(kind) {
   let stream;
@@ -664,7 +669,7 @@ async function startShare(kind) {
       ? await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true })
       : await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 } }, audio: true });
   } catch (e) { if (e.name !== 'NotAllowedError') $('mediaNote').textContent = 'Could not start: ' + e.message; return; }
-  myShare = { stream, kind, calls: new Map(), cid: rid(6) };
+  myShare = { stream, kind, calls: new Map(), frames: new Set(), cid: rid(6) };
   stream.getVideoTracks()[0].addEventListener('ended', stopShare);
   const local = addViewer(myShare.cid, stream, kind === 'screen' ? 'Your screen (preview)' : 'Your camera (preview)', true);
   local.muted = true;
@@ -672,17 +677,50 @@ async function startShare(kind) {
   updateMediaButtons();
 }
 function callPal(p) {
-  if (!myShare || !p.tx || p.tx.kind !== 'direct' || !p.peerId || myShare.calls.has(p.id)) return;
+  if (!myShare || !p.tx || myShare.calls.has(p.id) || myShare.frames.has(p.id)) return;
+  if (!directTo(p)) { frameLoop(p); return; }
   const call = peer.call(p.peerId, myShare.stream, { metadata: { gid: isHost ? 'host' : myGid, cid: myShare.cid, kind: myShare.kind } });
   if (!call) return;
   myShare.calls.set(p.id, call);
   call.on('close', () => myShare && myShare.calls.delete(p.id));
   verifyCall(p, call, myShare.cid);
 }
+// Fallback for links without a direct path: JPEG frames through the AES channel (type 8)
+async function frameLoop(p) {
+  const share = myShare; share.frames.add(p.id);
+  const v = document.createElement('video'); v.srcObject = share.stream; v.muted = true; v.playsInline = true; await v.play().catch(() => {});
+  const c = document.createElement('canvas'), ctx = c.getContext('2d');
+  const head = enc.encode(share.cid.padEnd(12) + (share.kind === 'screen' ? 's' : 'c'));
+  while (myShare === share && p.tx && p.tx.alive()) {
+    const relay = p.tx.kind !== 'direct', maxW = relay ? 800 : 1280;
+    if (v.videoWidth) {
+      const k = Math.min(1, maxW / v.videoWidth); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+      ctx.drawImage(v, 0, 0, c.width, c.height);
+      const jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', relay ? 0.5 : 0.7))).arrayBuffer());
+      const msg = new Uint8Array(head.length + jpg.length); msg.set(head); msg.set(jpg, head.length);
+      await sendMsg(p, 8, msg); await p.tx.drain();
+    }
+    await sleep(relay ? 500 : 120);
+  }
+  share.frames.delete(p.id); v.srcObject = null;
+}
+function onFrame(p, data) {
+  const cid = dec.decode(data.subarray(0, 12)).trim(), kind = dec.decode(data.subarray(12, 13));
+  const blob = new Blob([data.subarray(13)], { type: 'image/jpeg' });
+  let v = viewers.get(cid);
+  if (!v) {
+    addViewer(cid, null, `${p.name} · ${kind === 's' ? 'screen' : 'camera'}`, false, null);
+    v = viewers.get(cid); v.badge.textContent = '🔒 end-to-end encrypted · still-image mode'; ping();
+  }
+  const img = v.el.querySelector('img'), old = img.src;
+  img.src = URL.createObjectURL(blob); v.blob = blob;
+  if (old) URL.revokeObjectURL(old);
+}
 function stopShare() {
   if (!myShare) return;
   myShare.stream.getTracks().forEach(t => t.stop());
   for (const [id, call] of myShare.calls) { const p = pals.get(id); if (p) sendJSON(p, 7, { cid: myShare.cid }); try { call.close(); } catch (e) {} }
+  for (const id of myShare.frames) { const p = pals.get(id); if (p) sendJSON(p, 7, { cid: myShare.cid }); }
   removeViewer(myShare.cid);
   myShare = null; updateMediaButtons();
 }
@@ -719,16 +757,16 @@ function checkFingerprints(p, { cid, mine, yours }) {
 }
 function addViewer(cid, stream, label, mine, call) {
   const box = document.createElement('div'); box.className = 'viewer';
-  box.innerHTML = '<div class="vhead"><span class="vlabel"></span><small class="badge">checking encryption…</small><span class="vbtns"><button class="mini" data-a="pip" type="button">Pop out</button><button class="mini" data-a="fs" type="button">Full screen</button><button class="mini" data-a="snap" type="button">Snapshot</button></span></div><video autoplay playsinline></video>';
+  box.innerHTML = '<div class="vhead"><span class="vlabel"></span><small class="badge">checking encryption…</small><span class="vbtns"><button class="mini" data-a="pip" type="button">Pop out</button><button class="mini" data-a="fs" type="button">Full screen</button><button class="mini" data-a="snap" type="button">Snapshot</button></span></div>' + (stream ? '<video autoplay playsinline></video>' : '<img alt="Shared screen">');
   box.querySelector('.vlabel').textContent = label;
-  const v = box.querySelector('video'); v.srcObject = stream; v.muted = mine;
+  const v = box.querySelector('video') || box.querySelector('img');
+  if (stream) { v.srcObject = stream; v.muted = mine; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); }
   if (mine) box.querySelector('.badge').textContent = 'only you see this preview';
-  v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
   box.querySelector('[data-a=fs]').onclick = () => (box.requestFullscreen ? box.requestFullscreen() : v.webkitEnterFullscreen && v.webkitEnterFullscreen());
   const pip = box.querySelector('[data-a=pip]');
-  if (!document.pictureInPictureEnabled) pip.remove(); else pip.onclick = () => v.requestPictureInPicture().catch(() => {});
+  if (!stream || !document.pictureInPictureEnabled) pip.remove(); else pip.onclick = () => v.requestPictureInPicture().catch(() => {});
   box.querySelector('[data-a=snap]').onclick = () => {
-    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+    const c = document.createElement('canvas'); c.width = v.videoWidth || v.naturalWidth; c.height = v.videoHeight || v.naturalHeight;
     c.getContext('2d').drawImage(v, 0, 0);
     c.toBlob(b => { const f = new File([b], `snapshot-${new Date().toISOString().replace(/[:.]/g, '-')}.png`, { type: 'image/png' }); received.push(f); updateZip(); const row = addRow(f.name, f.size, 'snapshot', f); row.done('📸 snapshot · ' + human(f.size)); actions(row.li, f); }, 'image/png');
   };
