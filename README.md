@@ -19,7 +19,7 @@ css/
   style.css                base layout, typography, cards, all main-page components
   theme.css                light/dark mode + "intensity" slider (CSS var --k)
   sections.css             per-section background motifs
-js/                        one feature per file, loaded in numeric order at the end of index.html
+js/                        one feature per file; `sh js/build.sh` joins them into js/bundle.js, the one script index.html loads
   01-scroll-nav.js         progress bar, active nav link, reveal-on-scroll
   02-worldmap.js           "Talks around the world" map
   03-section-colors.js     accent colour per section
@@ -34,10 +34,9 @@ js/                        one feature per file, loaded in numeric order at the 
   12-magnetic-buttons.js   magnetic hover on buttons
   13-theme-panel.js        theme button + panel (shared with paper pages)
   14-scene.js              background canvas: growing tree + PET ring
-  15-cv-time-machine.js    CV time-machine slider (Background section)
 papers/                    interactive paper pages (see papers/README.md)
 assets/img/                images
-  profile.jpg              hero profile photo
+  profile.webp             hero profile photo (480 px; profile.jpg is the fallback and structured-data image)
   og.png                   social-media preview image (absolute URL in <meta og:image>)
   favicon.png, apple-touch-icon.png   browser / home-screen icons
 cv-source/                 LaTeX source of the CV (main.tex, photo.jpg, archive/ = old section files)
@@ -56,6 +55,6 @@ Local-only files such as `Linkedin_Profile.pdf` and `New_photo.jpeg` are git-ign
 | Add an image | Put it in `assets/img/` and reference it as `assets/img/name` (or `../assets/img/name` from `papers/`). |
 | Change colours | Dark defaults: `:root` in `css/style.css`. Light mode and intensity: `css/theme.css`. Per-section accents: `js/03-section-colors.js`. |
 | Update the CV | Edit `cv-source/main.tex`, compile it, and copy the PDF over `/cv.pdf`. |
-| New page-wide feature | Add `js/NN-name.js` (next number) and a `<script>` tag at the end of `index.html`. |
+| New page-wide feature | Add `js/NN-name.js` (next number), then run `sh js/build.sh`. |
 
 Conventions: each JS file is a self-contained IIFE with no globals, except `window.__applyTheme`, which a page can define to redraw its canvases after a theme change. Every animation respects `prefers-reduced-motion`.
