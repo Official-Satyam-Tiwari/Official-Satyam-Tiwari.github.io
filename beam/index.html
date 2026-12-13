@@ -96,7 +96,7 @@ summary{cursor:pointer;color:var(--text)}
 </section>
 
 <details class="card"><summary>How it works</summary>
-<p>A random 256-bit AES-GCM key is made in this browser and placed in the link's <code>#fragment</code>. The two browsers find each other through the free PeerJS signalling server and then talk directly over WebRTC. Every chunk of every file is encrypted with that key before it leaves the device, so the signalling server, any TURN relay or network in between only ever sees ciphertext. Nothing is stored anywhere.</p>
+<p>A random 256-bit AES-GCM key is made in this browser and placed in the link's <code>#fragment</code>. The two browsers find each other through the free PeerJS signalling server and then talk directly over WebRTC. Every chunk of every file is encrypted with that key before it leaves the device, so the signalling server, the network, and the fallback relay (used when no direct path exists, e.g. a phone on mobile data) only ever see ciphertext. Nothing is stored anywhere.</p>
 </details>
 </main>
 
@@ -117,8 +117,10 @@ const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')
 const human = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1073741824).toFixed(2) + ' GB';
 const EMOJI = ['🍎','🚀','🐙','🌵','🎸','🦊','🍩','⚡','🌈','🐢','🎈','🔭','🍄','🐝','🧊','🎲','🦉','🌻','🍉','🛸','🐳','🔥','🍀','🎯','🦄','🍕','🌙','🐧','🎧','🧲','🥑','🪐'];
 
-let key, peer, conn, sendCtr = 0, recvCtr = 0;
-let sendQueue = [], sending = false, incoming = null;
+let key, rawKey, peer, conn, tx = null, sendCtr = 0, recvCtr = 0, isHost = false;
+let sendQueue = [], sending = false, incoming = null, chain = Promise.resolve();
+const FORCE_RELAY = new URLSearchParams(location.search).has('relay');
+const RELAY = 'https://ppng.io/', P2P_TIMEOUT = 12000;
 
 function setStatus(text, cls) { $('stat').textContent = text; $('dot').className = 'dot ' + (cls || ''); }
 
@@ -138,37 +140,127 @@ async function seal(type, payload) {
   out.set(iv); out.set(new Uint8Array(ct), 12);
   return out.buffer;
 }
-async function open(buf) {
+async function unseal(buf) {
   buf = new Uint8Array(buf);
   const pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.subarray(0, 12), additionalData: enc.encode('s' + recvCtr++) }, key, buf.subarray(12)));
   return { type: pt[0], data: pt.subarray(1) };
 }
 
+// Optional TURN relay for fast connections through strict NATs (phones on mobile data).
+// Free at metered.ca: paste your app's credentials URL here, e.g.
+// 'https://YOURAPP.metered.live/api/v1/turn/credentials?apiKey=XXXX'. TURN only ever sees ciphertext.
+const TURN_CREDENTIALS_URL = '';
+let iceServers = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }];
+const iceReady = TURN_CREDENTIALS_URL ? fetch(TURN_CREDENTIALS_URL).then(r => r.json()).then(t => { iceServers = iceServers.concat(t); }).catch(() => {}) : Promise.resolve();
+
 function newPeer(id) {
-  return new Peer(id, { debug: 1, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] } });
+  return new Peer(id, { debug: 1, config: { iceServers } });
+}
+
+// ---------- transports: both expose send(buf), drain(), chunk, alive() ----------
+function p2pTransport(c) {
+  const dc = c.dataChannel;
+  dc.bufferedAmountLowThreshold = HIGH_WATER / 4;
+  return {
+    kind: 'p2p', chunk: CHUNK, alive: () => c.open,
+    send: b => c.send(b),
+    drain: () => dc.bufferedAmount < HIGH_WATER ? Promise.resolve() : new Promise(r => dc.addEventListener('bufferedamountlow', r, { once: true })),
+  };
+}
+
+// Fallback when no direct path exists (e.g. phone on mobile data): ciphertext goes through
+// Piping Server, a free HTTP relay that streams each POST to the matching GET and stores nothing.
+// Paths come from a hash of the secret key, so only the two devices know them.
+async function relayPaths(raw) {
+  const h = b64u(await crypto.subtle.digest('SHA-256', new Uint8Array([...enc.encode('beam-relay:'), ...raw]))).slice(0, 32);
+  return { toHost: RELAY + 'beam-' + h + '-h-', toJoin: RELAY + 'beam-' + h + '-j-' };
+}
+function relayTransport(outBase, inBase, startIn) {
+  let outSeq = 0, inflight = 0, waiters = [], dead = false;
+  // stay well under the browser's ~6 connections per host: 1 POST + 2 GETs in flight
+  const SEND_WINDOW = 1, RECV_AHEAD = 1;
+  const post = async (seq, b) => {
+    for (let i = 0; i < 5; i++) {
+      try { const r = await fetch(outBase + seq, { method: 'POST', body: b }); if (r.ok) return; } catch (e) {}
+      await new Promise(r => setTimeout(r, 1000));
+    }
+    dead = true; setStatus('Relay connection lost. Reload to start again.', 'off');
+  };
+  const t = {
+    kind: 'relay', chunk: 256 * 1024, alive: () => !dead,
+    send(b) { inflight++; post(outSeq++, b).finally(() => { inflight--; const w = waiters.shift(); w && w(); }); },
+    drain: () => inflight < SEND_WINDOW ? Promise.resolve() : new Promise(r => waiters.push(r)),
+  };
+  // receive: keep several GETs open ahead, hand results over strictly in order
+  const pending = new Map();
+  const get = seq => {
+    if (!pending.has(seq)) pending.set(seq, (async () => {
+      for (;;) {
+        try { const r = await fetch(inBase + seq); if (r.ok) return await r.arrayBuffer(); } catch (e) {}
+        if (dead) throw new Error('dead');
+        await new Promise(r => setTimeout(r, 1000));
+      }
+    })());
+    return pending.get(seq);
+  };
+  (async () => {
+    for (let seq = startIn; !dead; seq++) {
+      for (let k = 1; k <= RECV_AHEAD; k++) get(seq + k);
+      const buf = await get(seq); pending.delete(seq);
+      deliver(buf);
+    }
+  })();
+  return t;
+}
+
+function deliver(d) {
+  chain = chain.then(() => (d instanceof Blob ? d.arrayBuffer() : d)).then(onMessage).catch(e => {
+    console.error(e); setStatus('Decryption failed: wrong key or tampered data', 'off'); if (conn) conn.close();
+  });
+}
+
+function connected(t) {
+  if (tx) return;
+  tx = t;
+  setStatus(t.kind === 'p2p' ? 'Connected directly, end-to-end encrypted' : 'Connected via encrypted backup relay (no direct path, so it is slow: fine for photos and documents)', 'on');
+  $('pair').classList.add('hidden'); $('fpWrap').classList.remove('hidden'); $('xfer').classList.remove('hidden');
+  pump();
 }
 
 async function host() {
-  $('open').disabled = true;
-  const raw = crypto.getRandomValues(new Uint8Array(32));
-  key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  $('open').disabled = true; isHost = true;
+  rawKey = crypto.getRandomValues(new Uint8Array(32));
+  key = await crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['encrypt', 'decrypt']);
   const id = 'beam-' + b64u(crypto.getRandomValues(new Uint8Array(9))).replace(/[-_]/g, 'x').toLowerCase();
-  const url = location.origin + location.pathname + '#' + id + '.' + b64u(raw);
+  const url = location.origin + location.pathname + '#' + id + '.' + b64u(rawKey);
   setStatus('Contacting signalling server…', 'wait');
+  await iceReady;
   peer = newPeer(id);
   peer.on('open', async () => {
     const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
     $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
     $('link').textContent = url;
     $('start').classList.add('hidden'); $('pair').classList.remove('hidden');
-    $('fp').textContent = await fingerprint(raw);
+    $('fp').textContent = await fingerprint(rawKey);
     setStatus('Waiting for the other device…', 'wait');
   });
   peer.on('connection', c => {
-    if (conn && conn.open) { c.on('open', () => c.close()); return; }  // one partner per beam
+    if (tx || (conn && conn.open)) { c.on('open', () => c.close()); return; }  // one partner per beam
     attach(c);
   });
-  peer.on('error', e => setStatus('Error: ' + e.type, 'off'));
+  peer.on('error', e => { if (!tx && e.type !== 'negotiation-failed' && e.type !== 'webrtc') setStatus('Error: ' + e.type, 'off'); });
+  // listen for a joiner that could not reach us directly
+  const rp = await relayPaths(rawKey);
+  (async () => {
+    for (;;) {
+      try {
+        const r = await fetch(rp.toHost + 0);
+        if (r.ok) { const buf = await r.arrayBuffer(); if (tx) return; connected(relayTransport(rp.toJoin, rp.toHost, 1)); deliver(buf); return; }
+      } catch (e) {}
+      if (tx) return;
+      await new Promise(r => setTimeout(r, 2000));
+    }
+  })();
   $('copy').onclick = () => navigator.clipboard.writeText(url).then(() => $('copy').textContent = 'Copied!');
   if (navigator.share) { $('shareBtn').classList.remove('hidden'); $('shareBtn').onclick = () => navigator.share({ url }).catch(() => {}); }
 }
@@ -176,27 +268,38 @@ async function host() {
 async function join(id, rawB64) {
   history.replaceState(null, '', location.pathname);  // keep the key out of history / screenshots
   $('start').classList.add('hidden');
-  const raw = unb64u(rawB64);
-  key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
-  $('fp').textContent = await fingerprint(raw);
+  rawKey = unb64u(rawB64);
+  key = await crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  $('fp').textContent = await fingerprint(rawKey);
   setStatus('Connecting…', 'wait');
+  let fellBack = false;
+  const fallback = async () => {
+    if (tx || fellBack) return; fellBack = true;
+    if (conn) { try { conn.close(); } catch (e) {} conn = null; }
+    setStatus('No direct path, switching to encrypted relay…', 'wait');
+    sendCtr = 0; recvCtr = 0; chain = Promise.resolve();
+    const rp = await relayPaths(rawKey);
+    const t = relayTransport(rp.toHost, rp.toJoin, 0);
+    t.send(await seal(0, enc.encode('hello')));  // seq 0: tells the host to switch to the relay
+    connected(t);
+  };
+  if (FORCE_RELAY) return fallback();  // ?relay forces the fallback (testing)
+  await iceReady;
+  setTimeout(fallback, P2P_TIMEOUT);
   peer = newPeer();
-  peer.on('open', () => attach(peer.connect(id, { reliable: true, serialization: 'raw' })));
-  peer.on('error', e => setStatus(e.type === 'peer-unavailable' ? 'That beam is closed. Open a new one on the other device.' : 'Error: ' + e.type, 'off'));
+  peer.on('open', () => attach(peer.connect(id, { reliable: true, serialization: 'raw' }), fallback));
+  peer.on('error', e => {
+    if (e.type === 'peer-unavailable') { fellBack = true; setStatus('That beam is closed. Open a new one on the other device.', 'off'); }
+    else fallback();
+  });
 }
 
-function attach(c) {
+function attach(c, onFail) {
   conn = c; sendCtr = 0; recvCtr = 0;
-  let chain = Promise.resolve();
-  c.on('open', () => {
-    setStatus('Connected, end-to-end encrypted', 'on');
-    $('pair').classList.add('hidden'); $('fpWrap').classList.remove('hidden'); $('xfer').classList.remove('hidden');
-    c.dataChannel.bufferedAmountLowThreshold = HIGH_WATER / 4;
-  });
-  // decrypt strictly in arrival order (the counter depends on it)
-  c.on('data', d => { chain = chain.then(() => (d instanceof Blob ? d.arrayBuffer() : d)).then(onMessage).catch(e => { console.error(e); setStatus('Decryption failed: wrong key or tampered data', 'off'); c.close(); }); });
-  c.on('close', () => setStatus('Disconnected. Reload to start again.', 'off'));
-  c.on('error', e => setStatus('Error: ' + e.type, 'off'));
+  c.on('open', () => { if (!tx) connected(p2pTransport(c)); });
+  c.on('data', d => { if (tx && tx.kind === 'p2p') deliver(d); });
+  c.on('close', () => { if (tx && tx.kind === 'p2p') setStatus('Disconnected. Reload to start again.', 'off'); });
+  c.on('error', () => { if (!tx && onFail) onFail(); });
 }
 
 function addRow(name, size, dir) {
@@ -208,7 +311,7 @@ function addRow(name, size, dir) {
 }
 
 async function onMessage(buf) {
-  const { type, data } = await open(buf);
+  const { type, data } = await unseal(buf);
   if (type === 1) {
     const meta = JSON.parse(dec.decode(data));
     incoming = { meta, parts: [], got: 0, row: addRow(meta.name, meta.size, '↓ receiving') };
@@ -231,25 +334,19 @@ function finishIncoming() {
   row.set(1);
 }
 
-function waitDrain() {
-  const dc = conn.dataChannel;
-  if (dc.bufferedAmount < HIGH_WATER) return Promise.resolve();
-  return new Promise(r => dc.addEventListener('bufferedamountlow', r, { once: true }));
-}
-
 async function pump() {
-  if (sending) return; sending = true;
-  while (sendQueue.length && conn && conn.open) {
+  if (sending || !tx) return; sending = true;
+  while (sendQueue.length && tx.alive()) {
     const f = sendQueue.shift();
     const row = addRow(f.name, f.size, '↑ sending');
-    conn.send(await seal(1, enc.encode(JSON.stringify({ name: f.name, size: f.size, type: f.type }))));
-    for (let off = 0; off < f.size; off += CHUNK) {
-      const chunk = await f.slice(off, off + CHUNK).arrayBuffer();
-      await waitDrain();
-      conn.send(await seal(2, chunk));
-      row.set(Math.min(1, (off + CHUNK) / f.size));
+    tx.send(await seal(1, enc.encode(JSON.stringify({ name: f.name, size: f.size, type: f.type }))));
+    for (let off = 0; off < f.size; off += tx.chunk) {
+      const chunk = await f.slice(off, off + tx.chunk).arrayBuffer();
+      await tx.drain();
+      tx.send(await seal(2, chunk));
+      row.set(Math.min(1, (off + tx.chunk) / f.size));
     }
-    await waitDrain();
+    await tx.drain();
     row.set(1); row.li.querySelector('small').textContent = '↑ sent · ' + human(f.size);
   }
   sending = false;
